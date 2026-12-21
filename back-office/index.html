@@ -57,7 +57,7 @@ button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:
 <option value="">Commandes + précommandes</option><option value="commande">Commandes</option><option value="precommande">Précommandes</option></select></div>
 <div><label>Statut</label><select id="ordersStatus" onchange="renderOrders()">
 <option value="">Tous les statuts</option><option value="nouvelle">Nouvelle</option><option value="contactee">Contactée</option>
-<option value="en_attente_paiement">En attente de paiement</option><option value="payee">Payée</option>
+<option value="en_attente_paiement">En attente de paiement</option><option value="lien_paiement_envoye">Lien paiement envoyé</option><option value="payee">Payée</option>
 <option value="en_preparation">En préparation</option><option value="expediee">Expédiée</option>
 <option value="livree">Livrée</option><option value="annulee">Annulée</option></select></div></div>
 <p class="small" id="ordersInfo"></p><div id="ordersList"></div>
@@ -189,7 +189,7 @@ async function publishP(id){const x=products().find(p=>p.id===id);if(!x)return;
  catch(e){alert("Publication impossible : vérifie ton internet puis réessaie.")}}
 
 let ORDERS=[];
-const ORDER_STATUS={nouvelle:"🆕 Nouvelle",contactee:"📞 Contactée",en_attente_paiement:"⏳ En attente de paiement",payee:"✅ Payée",en_preparation:"📦 En préparation",expediee:"🚚 Expédiée",livree:"🏠 Livrée",annulee:"❌ Annulée"};
+const ORDER_STATUS={nouvelle:"🆕 Nouvelle",contactee:"📞 Contactée",en_attente_paiement:"⏳ En attente de paiement",lien_paiement_envoye:"💳 Lien paiement envoyé",payee:"✅ Payée",en_preparation:"📦 En préparation",expediee:"🚚 Expédiée",livree:"🏠 Livrée",annulee:"❌ Annulée"};
 function esc(t){return String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function eur2(n){return n===null||n===undefined?"à confirmer":Number(n).toFixed(2).replace(".",",")+" €"}
 function ordersToken(){return sessionStorage.getItem("bo_sb_token")||""}
@@ -253,9 +253,9 @@ async function updateOrderStatus(id,statut){try{const r=await ordersFetch("comma
 async function savePaymentLink(id,quiet){const el=$("paylink-"+id);const lien=el?el.value.trim():"";
  if(!lien){if(!quiet)alert("Colle d’abord le lien de paiement exact.");return false}
  try{const r=await ordersFetch("commandes_precommandes?id=eq."+encodeURIComponent(id),
-  {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({lien_paiement:lien,statut:"en_attente_paiement",updated_at:new Date().toISOString()})});
+  {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({lien_paiement:lien,statut:"lien_paiement_envoye",updated_at:new Date().toISOString()})});
   if(!r.ok){alert("Lien non enregistré ("+r.status+") : vérifie que le SQL complet a été lancé.");return false}
-  const o=ORDERS.find(x=>x.id===id);if(o){o.lien_paiement=lien;o.statut="en_attente_paiement"}if(!quiet){alert("Lien de paiement enregistré ✅");renderOrders()}return true}
+  const o=ORDERS.find(x=>x.id===id);if(o){o.lien_paiement=lien;o.statut="lien_paiement_envoye"}if(!quiet){alert("Lien de paiement enregistré ✅");renderOrders()}return true}
  catch(e){alert("Lien non enregistré : vérifie ton internet.");return false}}
 async function sendPaymentLink(id){const o=ORDERS.find(x=>x.id===id);if(!o)return;
  const wa=waClient(o.telephone);if(!wa)return alert("Numéro WhatsApp cliente invalide.");
