@@ -24,6 +24,10 @@ button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:
 .lockbox{width:100%;max-width:420px;background:#22101b;border:2px solid #d4af37;border-radius:24px;padding:26px;text-align:center}
 .lockbox .logo{font-size:46px}.err{color:#ff9dbd;min-height:22px;font-weight:700}
 .note{background:#fff3cd;color:#4a3200;border-radius:14px;padding:13px;font-size:14px;line-height:1.45}
+.order{background:#2b1220;border:1px solid #8a5570;border-radius:16px;padding:14px;margin:10px 0;line-height:1.5}
+.order.new{border:2px solid #f6c453}.order h3{margin:0 0 4px;font-size:18px}.order .ref{color:#f6c453;font-weight:900}
+.badge{display:inline-block;border-radius:999px;padding:3px 9px;background:#e91e7f;color:#fff;font-size:12px;font-weight:800}
+.badge.pre{background:#7b4b00}.order a{color:#ffd7ea;font-weight:800}.order select{padding:10px;font-size:15px;margin-top:8px}
 @media(max-width:520px){.sites{grid-template-columns:1fr}}
 </style></head><body>
 <div id="lock"><div class="lockbox"><div class="logo">👑</div><h1>Back Office <span>JR</span></h1>
@@ -31,9 +35,33 @@ button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:
 <input id="pwd" type="password" inputmode="text" autocomplete="current-password" placeholder="Mot de passe">
 <p class="err" id="err"></p><button class="gold" onclick="unlock()">🔓 Ouvrir mon back office</button></div></div>
 
-<header><h1>👑 Back Office <span>JR</span></h1><div class="sub">Mes boutiques • Ajouter mes photos et produits</div></header>
+<header><h1>👑 Back Office <span>JR</span></h1><div class="sub">Mes boutiques • Commandes, précommandes et produits</div></header>
 <main>
 <div class="note"><b>Comment ça marche :</b> ajoute ta photo, le nom exact, le prix, la catégorie, coche les sites, puis <b>Enregistrer</b>. Ensuite touche <b>Publier en ligne</b> sur le produit : il part directement sur tes sites, sans passer par Muse. Tes photos restent les tiennes, sous ta responsabilité.</div>
+
+
+<section class="card" id="ordersCard"><h2>🛒 Commandes &amp; précommandes (<span id="ordersCount">0</span>)</h2>
+<p class="small">Parcours : la cliente s’enregistre d’abord (coordonnées + commande), puis elle te contacte sur WhatsApp avec sa référence, et tu lui envoies le lien de paiement exact. Tableau privé Supabase : seules les commandes envoyées depuis tes sites arrivent ici. Connecte-toi avec le compte Supabase Auth <b>jujulegares@gmail.com</b> créé dans Supabase. Ne donne jamais ce mot de passe à Muse ni dans le chat.</p>
+<div id="ordersLogin">
+<label>E-mail Supabase Auth</label><input id="ordersEmail" type="email" autocomplete="username" value="jujulegares@gmail.com">
+<label>Mot de passe Supabase Auth</label><input id="ordersPwd" type="password" autocomplete="current-password" placeholder="Ton mot de passe Supabase">
+<p class="err" id="ordersErr"></p>
+<button class="gold" onclick="ordersLogin()">🔐 Voir mes commandes</button>
+</div>
+<div id="ordersPanel" style="display:none">
+<div class="row"><button class="gold" onclick="loadOrders()">↻ Actualiser</button>
+<button class="ghost" onclick="exportOrdersCsv()">⬇️ Exporter CSV</button>
+<button class="ghost" onclick="ordersLogout()">🔒 Déconnexion</button></div>
+<label>Rechercher</label><input id="ordersSearch" placeholder="Nom, téléphone, produit, référence…" oninput="renderOrders()">
+<div class="row"><div><label>Type</label><select id="ordersType" onchange="renderOrders()">
+<option value="">Commandes + précommandes</option><option value="commande">Commandes</option><option value="precommande">Précommandes</option></select></div>
+<div><label>Statut</label><select id="ordersStatus" onchange="renderOrders()">
+<option value="">Tous les statuts</option><option value="nouvelle">Nouvelle</option><option value="contactee">Contactée</option>
+<option value="en_attente_paiement">En attente de paiement</option><option value="payee">Payée</option>
+<option value="en_preparation">En préparation</option><option value="expediee">Expédiée</option>
+<option value="livree">Livrée</option><option value="annulee">Annulée</option></select></div></div>
+<p class="small" id="ordersInfo"></p><div id="ordersList"></div>
+</div></section>
 
 <section class="card"><h2>🔌 Publication autonome Supabase</h2>
 <p class="small">✅ Déjà branché pour toi, ma belle 💗 Tu n'as rien à coller : ajoute ton produit, enregistre, puis touche « Publier en ligne ».</p>
@@ -159,6 +187,93 @@ async function publishP(id){const x=products().find(p=>p.id===id);if(!x)return;
   if(r.ok)alert("Publié en ligne ✅ "+x.name+"\nRecharge le site coché pour le voir.");
   else alert("Publication refusée. "+await sbErr(r))}
  catch(e){alert("Publication impossible : vérifie ton internet puis réessaie.")}}
+
+let ORDERS=[];
+const ORDER_STATUS={nouvelle:"🆕 Nouvelle",contactee:"📞 Contactée",en_attente_paiement:"⏳ En attente de paiement",payee:"✅ Payée",en_preparation:"📦 En préparation",expediee:"🚚 Expédiée",livree:"🏠 Livrée",annulee:"❌ Annulée"};
+function esc(t){return String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function eur2(n){return n===null||n===undefined?"à confirmer":Number(n).toFixed(2).replace(".",",")+" €"}
+function ordersToken(){return sessionStorage.getItem("bo_sb_token")||""}
+async function ordersLogin(){const c=sbCfg(),email=$("ordersEmail").value.trim(),password=$("ordersPwd").value;
+ if(!c.url||!c.key){$("ordersErr").textContent="Branchement Supabase manquant ci-dessous.";return}
+ if(!email||!password){$("ordersErr").textContent="Entre ton e-mail et ton mot de passe Supabase Auth.";return}
+ $("ordersErr").textContent="Connexion…";
+ try{const r=await fetch(c.url+"/auth/v1/token?grant_type=password",{method:"POST",
+  headers:{apikey:c.key,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+  const j=await r.json().catch(()=>({}));$("ordersPwd").value="";
+  if(!r.ok||!j.access_token){$("ordersErr").textContent="Connexion refusée : vérifie le compte Supabase Auth et la clé publique Supabase. ("+(j.msg||j.message||r.status)+")";return}
+  sessionStorage.setItem("bo_sb_token",j.access_token);$("ordersErr").textContent="";showOrdersPanel();loadOrders();}
+ catch(e){$("ordersPwd").value="";$("ordersErr").textContent="Connexion impossible : vérifie ton internet."}}
+function showOrdersPanel(){const on=!!ordersToken();$("ordersLogin").style.display=on?"none":"block";$("ordersPanel").style.display=on?"block":"none"}
+function ordersLogout(){sessionStorage.removeItem("bo_sb_token");ORDERS=[];showOrdersPanel();renderOrders()}
+async function ordersFetch(path,opts){const c=sbCfg();return fetch(c.url+"/rest/v1/"+path,{...opts,
+ headers:{apikey:c.key,Authorization:"Bearer "+ordersToken(),"Content-Type":"application/json",...(opts&&opts.headers||{})}})}
+async function loadOrders(){if(!ordersToken()){showOrdersPanel();return}
+ $("ordersInfo").textContent="Chargement des commandes…";
+ try{const r=await ordersFetch("commandes_precommandes?select=*&order=created_at.desc&limit=500",{method:"GET"});
+  if(r.status===401||r.status===403){ordersLogout();$("ordersErr").textContent="Session expirée ou compte non autorisé : reconnecte-toi avec jujulegares@gmail.com.";return}
+  if(!r.ok){$("ordersInfo").textContent="Tableau pas encore actif : lance le SQL commandes dans Supabase, puis actualise. ("+r.status+")";return}
+  ORDERS=await r.json();renderOrders();}
+ catch(e){$("ordersInfo").textContent="Chargement impossible : vérifie ton internet."}}
+function filteredOrders(){const q=($("ordersSearch").value||"").toLowerCase(),t=$("ordersType").value,st=$("ordersStatus").value;
+ return ORDERS.filter(o=>(!t||o.type_commande===t)&&(!st||o.statut===st)&&
+  (!q||JSON.stringify(o).toLowerCase().includes(q)))}
+function waClient(phone){let d=String(phone||"").replace(/\D/g,"");
+ if(d.startsWith("0696")||d.startsWith("0697"))d="596"+d.slice(1);
+ if(d.length<10)return "";return "https://wa.me/"+d}
+function renderOrders(){const list=filteredOrders();$("ordersCount").textContent=ORDERS.length;
+ const nouvelles=ORDERS.filter(o=>o.statut==="nouvelle").length;
+ $("ordersInfo").textContent=ORDERS.length?list.length+" affichée(s) • "+nouvelles+" nouvelle(s) à traiter":"Aucune commande pour le moment. Dès qu'une cliente valide le formulaire d'un site, elle apparaîtra ici.";
+ $("ordersList").innerHTML=list.map(o=>{const wa=waClient(o.telephone),date=new Date(o.created_at).toLocaleString("fr-FR",{timeZone:"America/Martinique"});
+  return `<article class="order ${o.statut==="nouvelle"?"new":""}">
+  <h3><span class="badge ${o.type_commande==="precommande"?"pre":""}">${o.type_commande==="precommande"?"PRÉCOMMANDE":"COMMANDE"}</span>
+  <span class="ref">${esc(o.reference)}</span></h3>
+  <div class="small">${esc(date)} • ${esc(o.marque)} • ${esc(ORDER_STATUS[o.statut]||o.statut)}</div>
+  <p><b>${esc(o.nom_client)}</b><br>📞 <a href="tel:${esc(o.telephone)}">${esc(o.telephone)}</a>
+  ${wa?` • <a target="_blank" rel="noopener" href="${wa}">WhatsApp cliente</a>`:""}<br>
+  ✉️ ${o.email_client?`<a href="mailto:${esc(o.email_client)}">${esc(o.email_client)}</a>`:"e-mail non renseigné"}<br>
+  📍 ${esc(o.adresse)}, ${esc(o.code_postal)} ${esc(o.ville)}<br>🚚 ${esc(o.zone_livraison)}</p>
+  <p>🛍️ <b>${esc(o.produit)}</b> × ${esc(o.quantite)}<br>
+  Prix : ${eur2(o.prix_unitaire)} • Sous-total : ${eur2(o.sous_total)} • Livraison : ${eur2(o.frais_livraison)}<br>
+  <span class="price">Total : ${eur2(o.total)}</span>
+  ${o.code_promo?`<br>Code promo : <b>${esc(o.code_promo)}</b> (à confirmer si éligible)`:""}
+  ${o.note?`<br>Note : ${esc(o.note)}`:""}<br><span class="small">Source : ${esc(o.site_source)}</span></p>
+  <label>Statut</label><select onchange="updateOrderStatus('${esc(o.id)}',this.value)">
+  ${Object.entries(ORDER_STATUS).map(([v,l])=>`<option value="${v}" ${v===o.statut?"selected":""}>${l}</option>`).join("")}</select>
+  <label>Lien de paiement à envoyer après contact WhatsApp</label>
+  <input id="paylink-${esc(o.id)}" placeholder="Colle le lien SumUp exact ici" value="${esc(o.lien_paiement||"")}">
+  <div class="actions"><button class="pink" onclick="savePaymentLink('${esc(o.id)}')">💾 Enregistrer le lien</button>
+  <button class="gold" style="width:auto" onclick="sendPaymentLink('${esc(o.id)}')">💳 Envoyer le lien sur WhatsApp</button>
+  <button class="ghost" onclick="deleteOrder('${esc(o.id)}','${esc(o.reference)}')">🗑️ Supprimer</button></div>
+  </article>`}).join("")||'<p class="small">Rien avec ces filtres.</p>'}
+async function updateOrderStatus(id,statut){try{const r=await ordersFetch("commandes_precommandes?id=eq."+encodeURIComponent(id),
+ {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({statut,updated_at:new Date().toISOString()})});
+ if(!r.ok){alert("Statut non enregistré ("+r.status+")");loadOrders();return}
+ const o=ORDERS.find(x=>x.id===id);if(o)o.statut=statut;renderOrders();}
+ catch(e){alert("Statut non enregistré : vérifie ton internet.");loadOrders()}}
+async function savePaymentLink(id,quiet){const el=$("paylink-"+id);const lien=el?el.value.trim():"";
+ if(!lien){if(!quiet)alert("Colle d’abord le lien de paiement exact.");return false}
+ try{const r=await ordersFetch("commandes_precommandes?id=eq."+encodeURIComponent(id),
+  {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({lien_paiement:lien,statut:"en_attente_paiement",updated_at:new Date().toISOString()})});
+  if(!r.ok){alert("Lien non enregistré ("+r.status+") : vérifie que le SQL complet a été lancé.");return false}
+  const o=ORDERS.find(x=>x.id===id);if(o){o.lien_paiement=lien;o.statut="en_attente_paiement"}if(!quiet){alert("Lien de paiement enregistré ✅");renderOrders()}return true}
+ catch(e){alert("Lien non enregistré : vérifie ton internet.");return false}}
+async function sendPaymentLink(id){const o=ORDERS.find(x=>x.id===id);if(!o)return;
+ const wa=waClient(o.telephone);if(!wa)return alert("Numéro WhatsApp cliente invalide.");
+ if(!await savePaymentLink(id,true))return;
+ const lien=$("paylink-"+id).value.trim();
+ const txt=encodeURIComponent("Bonjour "+o.nom_client+", merci pour votre commande "+o.reference+" chez "+o.marque+".\nProduit : "+o.produit+"\nTotal confirmé : "+eur2(o.total)+"\nVoici votre lien de paiement : "+lien+"\nMerci de me dire quand le paiement est fait.");
+ window.open(wa+"?text="+txt,"_blank");renderOrders()}
+async function deleteOrder(id,ref){if(!confirm("Supprimer définitivement la commande "+ref+" ?"))return;
+ try{const r=await ordersFetch("commandes_precommandes?id=eq."+encodeURIComponent(id),{method:"DELETE"});
+ if(!r.ok){alert("Suppression refusée ("+r.status+")");return}
+ ORDERS=ORDERS.filter(x=>x.id!==id);renderOrders();}
+ catch(e){alert("Suppression impossible : vérifie ton internet.")}}
+function exportOrdersCsv(){const rows=filteredOrders();if(!rows.length)return alert("Aucune commande à exporter.");
+ const cols=["reference","created_at","type_commande","marque","statut","nom_client","telephone","email_client","adresse","code_postal","ville","zone_livraison","produit","quantite","prix_unitaire","sous_total","frais_livraison","total","code_promo","note","lien_paiement","site_source"];
+ const csv="\ufeff"+cols.join(";")+"\n"+rows.map(o=>cols.map(c=>'"'+String(o[c]??"").replace(/"/g,'""')+'"').join(";")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ a.download="commandes-precommandes.csv";a.click()}
+showOrdersPanel();if(ordersToken())loadOrders();
 (function(){const c=sbCfg();if(c.url)$("sburl").value=c.url;if(c.key)$("sbkey").value=c.key;
  if(sbReady())$("sbstatus").textContent="Branchement déjà enregistré ✅"})()
 render();
