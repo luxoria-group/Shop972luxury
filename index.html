@@ -175,7 +175,7 @@ p.addEventListener('click',function(e){if(e.target===p)close();});
 <p><strong>France métropolitaine — Colissimo suivi :</strong> 0 à 1 kg : 16,90 € · 1 kg et plus : 19,90 €. Délai indicatif : 15 à 20 jours après l'expédition, hors jours fériés et délais de douane.</p>
 <p><strong>Retrait :</strong> après confirmation de ta commande sur WhatsApp +33 6 51 70 94 44. Frais de préparation / livraison : 12 € hors site.</p>
 <p>Commande et confirmation : WhatsApp +33 6 51 70 94 44.</p></section>
-<!-- Panier WhatsApp Waiade : coordonnées cliente dans le message prérempli, gratuit, aucune donnée enregistrée sur le site -->
+<!-- Panier WhatsApp Waiade : enregistrement cliente obligatoire avant WhatsApp, tableau privé, lien de paiement après contact -->
 <style>
 .pw-btn{position:fixed;left:14px;bottom:14px;z-index:99990;background:#111111;color:#fff;border:2px solid #fff;border-radius:999px;padding:12px 16px;font:700 15px system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.28);cursor:pointer}
 .pw-overlay{position:fixed;inset:0;z-index:99999;background:rgba(20,8,14,.62);display:none;align-items:flex-end;justify-content:center}
@@ -196,12 +196,18 @@ p.addEventListener('click',function(e){if(e.target===p)close();});
 .pw-send{width:100%;border:0;border-radius:999px;background:#1faa55;color:#fff;padding:15px;font:800 17px system-ui,sans-serif;cursor:pointer}
 .pw-copy{width:100%;border:1.5px solid #111111;border-radius:999px;background:#fff;color:#2b1220;padding:12px;margin-top:9px;font:700 15px system-ui,sans-serif;cursor:pointer}
 .pw-privacy{font-size:12.5px;color:#6b4a5a;line-height:1.45;margin:10px 2px 0}
+.pw-consent{display:flex;gap:9px;align-items:flex-start;background:#fdf2f6;border:1.5px solid #d9b8c6;border-radius:12px;padding:11px 12px;margin:10px 0;font-size:13.5px;line-height:1.45}
+.pw-consent input{width:22px;height:22px;flex:0 0 auto;margin-top:1px}
+.pw-send[disabled]{opacity:.65;cursor:wait}
+.pw-success{display:none;background:#ecfff3;border:1.5px solid #1faa55;color:#14532d;border-radius:14px;padding:14px;margin:12px 0;font-size:15px;line-height:1.55}
 .pw-error{display:none;background:#fff1f1;border:1px solid #e5a3a3;color:#7a1616;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
 </style>
 <script>
 (function(){
 "use strict";
-var BRAND="Shop972luxury",WA="33651709444",NOTE="Précommande 2 à 3 semaines, paiement à la commande, suivi de livraison.";
+var BRAND="Shop972luxury",WA="33651709444",NOTE="Précommande 2 à 3 semaines, paiement à la commande, suivi de livraison.",ORDER_TYPE="precommande";
+var SUPABASE_URL="https://xkbejnljnwselgkpsnkh.supabase.co";
+var SUPABASE_PUBLISHABLE_KEY="sb_publishable_1kQMRUCLihH4eX8nIMavuA_FW-xiYDI";
 var ZONES=[
 {id:"retrait",label:"Retrait après confirmation WhatsApp",fee:0},
 {id:"martinique",label:"Martinique 97200/97232 — Lamentin, Fort-de-France, Ducos (sous 48 h)",fee:12},
@@ -217,8 +223,9 @@ function eur(n){return n.toFixed(2).replace(".",",")+" €";}
 function parsePrice(txt){if(!txt)return null;var m=txt.match(/à\s*([\d\s\u00a0]+[.,]\d{2})\s*€/i)||txt.match(/([\d\s\u00a0]+[.,]\d{2})\s*€/);if(!m)return null;var v=parseFloat(m[1].replace(/[\s\u00a0]/g,"").replace(",","."));return isNaN(v)?null:v;}
 function compute(price,qty,zone){var subtotal=(price||0)*(qty||1),fee=zone.fee,offered=false;if(fee!==null&&fee>0&&subtotal>=200){fee=0;offered=true;}return{subtotal:subtotal,fee:fee,offered:offered,total:fee===null?subtotal:subtotal+fee};}
 function buildMessage(d){var c=compute(d.price,d.qty,d.zone),L=[];
-L.push("Bonjour "+BRAND+", je valide ma commande 🛒","");
-L.push("Nom complet : "+d.name,"Téléphone : "+d.phone,"Adresse de livraison : "+d.address+", "+d.postal+" "+d.city,"");
+L.push("Bonjour "+BRAND+", je valide ma "+(ORDER_TYPE==="precommande"?"précommande":"commande")+" 🛒","");
+if(d.reference)L.push("Référence : "+d.reference,"");
+L.push("Nom complet : "+d.name,"Téléphone : "+d.phone,"E-mail : "+d.email,"Adresse de livraison : "+d.address+", "+d.postal+" "+d.city,"");
 L.push("Produit : "+d.product,"Quantité : "+d.qty);
 if(d.price)L.push("Prix du produit : "+eur(d.price));
 L.push("Sous-total : "+eur(c.subtotal));
@@ -226,9 +233,12 @@ if(c.fee===null){L.push("Livraison : "+d.zone.label,"Total hors livraison : "+eu
 else{L.push("Livraison : "+d.zone.label+" — "+(c.offered?"offerte (dès 200 € d'achat)":eur(c.fee)),"Total à payer : "+eur(c.total));}
 if(d.promo)L.push("Code promo : "+d.promo+" (remise à confirmer si éligible, hors promos)");
 if(d.notes)L.push("Note : "+d.notes);
-L.push("","Merci de me confirmer la disponibilité, le total exact et le lien de paiement.");
+L.push("","Ma commande est enregistrée. Merci de me confirmer la disponibilité et le total exact, puis de m'envoyer le lien de paiement.");
 return L.join("\n");}
-window.__panierWaiade={buildMessage:buildMessage,compute:compute,parsePrice:parsePrice,ZONES:ZONES};
+function makeReference(){var r="";try{r=crypto.randomUUID().replace(/-/g,"").slice(0,12).toUpperCase();}catch(e){r=Math.random().toString(36).slice(2,14).toUpperCase();}return (ORDER_TYPE==="precommande"?"PRE-":"CMD-")+r;}
+function orderPayload(d){var c=compute(d.price,d.qty,d.zone);return{reference:d.reference,type_commande:ORDER_TYPE,marque:BRAND,site_source:location.href,nom_client:d.name,telephone:d.phone,email_client:d.email,adresse:d.address,code_postal:d.postal,ville:d.city,zone_livraison:d.zone.label,produit:d.product,quantite:d.qty,prix_unitaire:Number((d.price||0).toFixed(2)),sous_total:Number(c.subtotal.toFixed(2)),frais_livraison:c.fee===null?null:Number(c.fee.toFixed(2)),total:Number(c.total.toFixed(2)),code_promo:d.promo||"",note:d.notes||"",statut:"nouvelle",consentement:true};}
+function saveOrder(d){return fetch(SUPABASE_URL+"/rest/v1/commandes_precommandes",{method:"POST",headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(orderPayload(d))}).then(function(r){if(!r.ok)throw new Error("Supabase "+r.status);return true;});}
+window.__panierWaiade={buildMessage:buildMessage,compute:compute,parsePrice:parsePrice,ZONES:ZONES,orderPayload:orderPayload,makeReference:makeReference};
 var overlay,form,els={};
 function field(id,label,type,full,attrs){return '<div class="pw-field'+(full?' pw-full':'')+'"><label for="pw-'+id+'">'+label+'</label><input id="pw-'+id+'" type="'+type+'" '+(attrs||'')+'></div>';}
 function build(){if(overlay)return;
@@ -237,10 +247,11 @@ btn.addEventListener("click",function(){open({});});document.body.appendChild(bt
 overlay=document.createElement("div");overlay.className="pw-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");
 var opts=ZONES.map(function(z){return '<option value="'+z.id+'">'+z.label+(z.fee===null?"":" — "+eur(z.fee))+'</option>';}).join("");
 overlay.innerHTML='<div class="pw-box"><button type="button" class="pw-close" aria-label="Fermer">×</button>'
-+'<h2>🛒 Valider ma commande</h2><p class="pw-sub">Remplis tes coordonnées : elles partiront dans ton message WhatsApp à '+BRAND+', avec le produit, la livraison et le total. '+NOTE+'</p>'
++'<h2>🛒 Enregistrer ma commande</h2><p class="pw-sub"><b>Étape 1 obligatoire :</b> renseigne tes coordonnées et ta commande. <b>Étape 2 :</b> après enregistrement, contacte '+BRAND+' sur WhatsApp pour recevoir ton lien de paiement. '+NOTE+'</p>'
 +'<div class="pw-error" id="pw-error"></div><form id="pw-form" novalidate><div class="pw-grid">'
 +field("name","Nom complet *","text",true,'autocomplete="name" required')
 +field("phone","Téléphone / WhatsApp *","tel",true,'autocomplete="tel" required')
++field("email","E-mail *","email",true,'autocomplete="email" required placeholder="ton@email.com"')
 +field("address","Adresse complète *","text",true,'autocomplete="street-address" placeholder="N°, rue, résidence, appartement" required')
 +field("postal","Code postal *","text",false,'autocomplete="postal-code" required')
 +field("city","Ville *","text",false,'autocomplete="address-level2" required')
@@ -250,34 +261,46 @@ overlay.innerHTML='<div class="pw-box"><button type="button" class="pw-close" ar
 +field("qty","Quantité","number",false,'min="1" step="1" value="1" inputmode="numeric"')
 +field("promo","Code promo (si tu en as un)","text",true,'placeholder="BIENVENUE10, NOEL15…"')
 +'<div class="pw-field pw-full"><label for="pw-notes">Note (optionnel)</label><textarea id="pw-notes" placeholder="Couleur, format, précision…"></textarea></div>'
-+'</div><div class="pw-total" id="pw-total"></div>'
-+'<button type="submit" class="pw-send">'+(WA?"Envoyer ma commande sur WhatsApp":"Copier ma commande à envoyer en message privé")+'</button>'
-+(WA?'<button type="button" class="pw-copy" id="pw-copy">Copier le message</button>':"")
-+'<p class="pw-privacy">🔒 Tes coordonnées ne sont pas enregistrées sur le site : elles partent uniquement dans le message que tu envoies. Livraison offerte dès 200 € d\'achat (hors autre zone). Le total exact et le lien de paiement te seront confirmés sur WhatsApp avant paiement.</p></form></div>';
++'</div><div class="pw-total" id="pw-total"></div><div class="pw-success" id="pw-success"></div>'
++'<label class="pw-consent"><input type="checkbox" id="pw-consent"> <span>J\'accepte que mes coordonnées soient enregistrées uniquement pour traiter ma commande / précommande et me recontacter. *</span></label>'
++'<button type="submit" class="pw-send" id="pw-submit">✅ Étape 1 : enregistrer ma commande</button>'
++'<button type="button" class="pw-copy" id="pw-whatsapp" style="display:none;background:#1faa55;color:#fff;border-color:#1faa55">'+(WA?'💬 Étape 2 : contacter sur WhatsApp pour le lien de paiement':'📋 Étape 2 : copier ma commande pour le message privé')+'</button>'
++'<p class="pw-privacy">🔒 Enregistrement obligatoire avant le contact WhatsApp. Tes coordonnées sont enregistrées dans le tableau privé de la boutique, visible uniquement par la vendeuse, puis reprises dans ton message WhatsApp. Aucun paiement maintenant. Livraison offerte dès 200 € d\'achat (hors autre zone). Le total exact et le lien de paiement te seront confirmés sur WhatsApp avant paiement.</p></form></div>';
 document.body.appendChild(overlay);form=overlay.querySelector("#pw-form");
-["name","phone","address","postal","city","zone","product","price","qty","promo","notes"].forEach(function(id){els[id]=overlay.querySelector("#pw-"+id);els[id].addEventListener("input",refresh);els[id].addEventListener("change",refresh);});
+["name","phone","email","address","postal","city","zone","product","price","qty","promo","notes","consent"].forEach(function(id){els[id]=overlay.querySelector("#pw-"+id);els[id].addEventListener("input",refresh);els[id].addEventListener("change",refresh);});
 overlay.querySelector(".pw-close").addEventListener("click",close);
 overlay.addEventListener("click",function(e){if(e.target===overlay)close();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
-var cb=overlay.querySelector("#pw-copy");if(cb)cb.addEventListener("click",function(){copyMessage(cb);});
+var wb=overlay.querySelector("#pw-whatsapp");wb.addEventListener("click",function(){if(form.dataset.orderSaved!=="1"){showError("Enregistre d’abord ta commande : le contact WhatsApp se débloque après l’enregistrement.");return;}var d=readData();if(WA)window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(buildMessage(d)),"_blank");else copyMessage(wb);});
 form.addEventListener("submit",function(e){e.preventDefault();var d=readData(),err=validate(d);if(err){showError(err);return;}showError("");
-if(WA)window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(buildMessage(d)),"_blank");else copyMessage(form.querySelector(".pw-send"));});}
+var btn=form.querySelector(".pw-send");
+if(form.dataset.orderSaved==="1"){showError("Commande déjà enregistrée : touche le bouton vert Étape 2 pour contacter la boutique.");return;}
+d.reference=makeReference();form.dataset.orderReference=d.reference;btn.disabled=true;btn.textContent="⏳ Enregistrement de ta commande…";
+saveOrder(d).then(function(){form.dataset.orderSaved="1";btn.disabled=true;btn.textContent="✅ Commande enregistrée";
+var ok=overlay.querySelector("#pw-success");ok.innerHTML="<strong>✅ Commande enregistrée</strong><br>Référence : <strong>"+d.reference+"</strong><br>Maintenant, touche le bouton vert Étape 2 pour contacter "+BRAND+" et recevoir ton lien de paiement.";ok.style.display="block";
+var wb=overlay.querySelector("#pw-whatsapp");wb.style.display="block";wb.scrollIntoView({block:"center"});})
+.catch(function(){btn.disabled=false;btn.textContent="✅ Étape 1 : enregistrer ma commande";form.dataset.orderSaved="";
+showError("L’enregistrement n’a pas abouti pour le moment. Ta saisie est conservée : vérifie ta connexion puis réessaie. Le contact WhatsApp se débloquera après l’enregistrement de ta commande.");});});}
 function zoneById(id){for(var i=0;i<ZONES.length;i++)if(ZONES[i].id===id)return ZONES[i];return ZONES[0];}
-function readData(){return{name:els.name.value.trim(),phone:els.phone.value.trim(),address:els.address.value.trim(),postal:els.postal.value.trim(),city:els.city.value.trim(),zone:zoneById(els.zone.value),product:els.product.value.trim(),price:parseFloat((els.price.value||"").replace(",","."))||0,qty:Math.max(1,parseInt(els.qty.value,10)||1),promo:els.promo.value.trim(),notes:els.notes.value.trim()};}
-function validate(d){if(!d.name)return "Indique ton nom complet.";if(d.phone.replace(/\D/g,"").length<8)return "Indique un numéro de téléphone valide.";if(!d.address)return "Indique ton adresse complète de livraison.";if(!d.postal)return "Indique ton code postal.";if(!d.city)return "Indique ta ville.";if(!d.product)return "Indique le produit que tu commandes.";return "";}
+function readData(){return{name:els.name.value.trim(),phone:els.phone.value.trim(),email:els.email.value.trim(),address:els.address.value.trim(),postal:els.postal.value.trim(),city:els.city.value.trim(),zone:zoneById(els.zone.value),product:els.product.value.trim(),price:parseFloat((els.price.value||"").replace(",","."))||0,qty:Math.max(1,parseInt(els.qty.value,10)||1),promo:els.promo.value.trim(),notes:els.notes.value.trim(),consent:!!(els.consent&&els.consent.checked),reference:(form&&form.dataset.orderReference)||""};}
+function validate(d){if(!d.name)return "Indique ton nom complet.";if(d.phone.replace(/\D/g,"").length<8)return "Indique un numéro de téléphone valide.";if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))return "Indique un e-mail valide.";if(!d.address)return "Indique ton adresse complète de livraison.";if(!d.postal)return "Indique ton code postal.";if(!d.city)return "Indique ta ville.";if(!d.product)return "Indique le produit que tu commandes.";if(!d.consent)return "Coche l\'acceptation pour enregistrer ta commande.";return "";}
 function showError(m){var e=overlay.querySelector("#pw-error");e.textContent=m;e.style.display=m?"block":"none";if(m)e.scrollIntoView({block:"nearest"});}
 function refresh(){if(!els.zone)return;var d=readData(),c=compute(d.price,d.qty,d.zone),h="Sous-total : "+eur(c.subtotal)+"<br>";
 h+=c.fee===null?"Livraison : à confirmer sur WhatsApp<br><strong>Total hors livraison : "+eur(c.total)+"</strong>":"Livraison : "+(c.offered?"offerte (dès 200 € d'achat)":eur(c.fee))+"<br><strong>Total à payer : "+eur(c.total)+"</strong>";
 overlay.querySelector("#pw-total").innerHTML=h;}
-function copyMessage(btn){var d=readData(),err=validate(d);if(err){showError(err);return;}showError("");var msg=buildMessage(d);
+function copyMessage(btn){var d=readData(),err=validate(d);if(err){showError(err);return;}showError("");
+if(form.dataset.orderSaved!=="1"){showError("Enregistre d’abord ta commande : la copie pour le message privé se débloque après l’enregistrement.");return;}
+var msg=buildMessage(d);
 function done(){var o=btn.textContent;btn.textContent="✅ Commande copiée, colle-la en message privé";setTimeout(function(){btn.textContent=o;},3500);}
 function fb(){var ta=document.createElement("textarea");ta.value=msg;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){showError("Copie impossible : fais une capture du récapitulatif.");}document.body.removeChild(ta);}
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(msg).then(done,fb);else fb();}
-function open(p){build();if(p.product)els.product.value=p.product;if(p.price)els.price.value=p.price.toFixed(2);if(p.zone)els.zone.value=p.zone;refresh();overlay.classList.add("pw-open");setTimeout(function(){els.name.focus();},60);}
+function open(p){build();if(form){form.dataset.orderSaved="";form.dataset.orderReference="";}var ok=overlay.querySelector("#pw-success");if(ok)ok.style.display="none";var wb=overlay.querySelector("#pw-whatsapp");if(wb)wb.style.display="none";var sb=overlay.querySelector("#pw-submit");if(sb){sb.disabled=false;sb.textContent="✅ Étape 1 : enregistrer ma commande";}if(p.product)els.product.value=p.product;if(p.price)els.price.value=p.price.toFixed(2);if(p.zone)els.zone.value=p.zone;refresh();overlay.classList.add("pw-open");setTimeout(function(){els.name.focus();},60);}
 function close(){if(overlay)overlay.classList.remove("pw-open");}
 function cardInfo(link){var node=link.parentElement;for(var i=0;node&&i<8;i++,node=node.parentElement){if(!/^(DIV|ARTICLE|LI|SECTION)$/.test(node.tagName))continue;var t=node.querySelectorAll("h2,h3,h4");if(t.length===1&&(node.textContent||"").length<4000)return{title:t[0].textContent.trim().replace(/\s+/g," "),text:node.textContent||""};if(t.length>1)break;}return null;}
 function cleanProduct(txt,card){if(txt){var t=txt.replace(/\s+/g," ").trim(),m=t.match(/commander\s+(.+?)(?:,?\s*pouvez-vous|\?|$)/i);if(m&&m[1].length>3)return m[1].trim();if(t.length>12&&!/bienvenue10/i.test(t))return t;}return card?card.title:"";}
-document.addEventListener("click",function(e){var link=e.target.closest?e.target.closest('a[href*="wa.me/"]'):null;if(!link||!WA)return;
+document.addEventListener("click",function(e){var any=e.target.closest?e.target.closest("a[href]"):null;
+if(any&&/(pay\.sumup\.com|splitipay\.com\/app\/pay)/i.test(any.href)){e.preventDefault();var c0=cardInfo(any);open({product:c0?c0.title:"",price:c0?parsePrice(c0.text):null,zone:"guadeloupe-2"});return;}
+var link=e.target.closest?e.target.closest('a[href*="wa.me/"]'):null;if(!link||!WA)return;
 if(link.href.indexOf("wa.me/"+WA)===-1)return;
 var label=(link.textContent||"").trim(),txt="";try{txt=new URL(link.href).searchParams.get("text")||"";}catch(err){}
 var hay=(label+" "+txt).toLowerCase();
