@@ -47,6 +47,14 @@ button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:
 <label>Mot de passe Supabase Auth</label><input id="ordersPwd" type="password" autocomplete="current-password" placeholder="Ton mot de passe Supabase">
 <p class="err" id="ordersErr"></p>
 <button class="gold" onclick="ordersLogin()">🔐 Voir mes commandes</button>
+<button class="ghost" style="width:100%;margin-top:10px" onclick="ordersForgotPassword()">Mot de passe oublié</button>
+<p class="small" id="ordersResetMsg" style="color:#b8f7c9;font-weight:700"></p>
+</div>
+<div id="ordersRecovery" style="display:none">
+<label>Nouveau mot de passe Supabase</label><input id="ordersNewPwd" type="password" autocomplete="new-password" placeholder="Choisis un nouveau mot de passe">
+<p class="err" id="ordersRecoveryErr"></p>
+<p class="small" id="ordersRecoveryMsg" style="color:#b8f7c9;font-weight:700"></p>
+<button class="gold" onclick="ordersUpdatePassword()">Enregistrer mon nouveau mot de passe</button>
 </div>
 <div id="ordersPanel" style="display:none">
 <div class="row"><button class="gold" onclick="loadOrders()">↻ Actualiser</button>
@@ -102,6 +110,7 @@ button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:
 <button class="ghost" onclick="lockNow()">🔒 Fermer</button>
 </section></main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SITES=[
 ["JR Signature","jr","https://cosmetics-972.github.io/"],["JR Cosmétiques Boutique","jr","https://cosmetics-972.github.io/JR-Cosmetics-Boutique/"],
@@ -203,6 +212,55 @@ async function ordersLogin(){const c=sbCfg(),email=$("ordersEmail").value.trim()
   if(!r.ok||!j.access_token){$("ordersErr").textContent="Connexion refusée : vérifie le compte Supabase Auth et la clé publique Supabase. ("+(j.msg||j.message||r.status)+")";return}
   sessionStorage.setItem("bo_sb_token",j.access_token);$("ordersErr").textContent="";showOrdersPanel();loadOrders();}
  catch(e){$("ordersPwd").value="";$("ordersErr").textContent="Connexion impossible : vérifie ton internet."}}
+let SB_CLIENT=null;
+function sbClient(){const c=sbCfg();if(!c.url||!c.key||!window.supabase)return null;
+ if(!SB_CLIENT)SB_CLIENT=window.supabase.createClient(c.url,c.key);return SB_CLIENT}
+async function ordersForgotPassword(){const email=$("ordersEmail").value.trim()||"jujulegares@gmail.com";
+ $("ordersErr").textContent="";$("ordersResetMsg").textContent="Envoi du lien…";
+ const client=sbClient();
+ if(!client){$("ordersResetMsg").textContent="";$("ordersErr").textContent="Connexion Supabase impossible pour le moment : vérifie ton internet puis réessaie.";return}
+ try{const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:"https://luxoria-group.github.io/Shop972luxury/back-office/"});
+  if(error)throw error;
+  $("ordersResetMsg").textContent="Regarde ta boîte "+email+", clique le lien pour créer un nouveau mot de passe.";}
+ catch(e){$("ordersResetMsg").textContent="";$("ordersErr").textContent="Lien non envoyé : vérifie ton internet puis réessaie."}}
+async function ordersCheckRecovery(){const hash=new URLSearchParams(location.hash.replace(/^#/,""));
+ const query=new URLSearchParams(location.search);
+ const type=hash.get("type")||query.get("type"),code=query.get("code");
+ const accessToken=hash.get("access_token"),refreshToken=hash.get("refresh_token");
+ if(type!=="recovery"&&!code)return;
+ sessionStorage.setItem("bo_open","1");$("lock").style.display="none";
+ $("ordersLogin").style.display="none";$("ordersPanel").style.display="none";$("ordersRecovery").style.display="block";
+ $("ordersRecoveryMsg").textContent="Choisis ton nouveau mot de passe, ma belle 💗";
+ document.getElementById("ordersCard").scrollIntoView({behavior:"smooth"});
+ const client=sbClient();
+ if(!client){$("ordersRecoveryErr").textContent="Connexion Supabase impossible pour le moment : vérifie ton internet puis rouvre le lien reçu par e-mail.";return}
+ try{let result;
+  if(code)result=await client.auth.exchangeCodeForSession(code);
+  else if(accessToken&&refreshToken)result=await client.auth.setSession({access_token:accessToken,refresh_token:refreshToken});
+  else{const s=await client.auth.getSession();result={data:s.data,error:s.error}}
+  if(result.error)throw result.error;
+  const token=result.data&&result.data.session&&result.data.session.access_token;
+  if(token)sessionStorage.setItem("bo_sb_token",token);}
+ catch(e){$("ordersRecoveryMsg").textContent="";
+  $("ordersRecoveryErr").textContent="Ce lien ne marche plus. Touche « Mot de passe oublié » pour recevoir un nouveau lien."}}
+async function ordersUpdatePassword(){const password=$("ordersNewPwd").value;
+ $("ordersRecoveryErr").textContent="";$("ordersRecoveryMsg").textContent="";
+ if(password.length<6){$("ordersRecoveryErr").textContent="Choisis un mot de passe de 6 caractères minimum.";return}
+ const client=sbClient();
+ if(!client){$("ordersRecoveryErr").textContent="Connexion Supabase impossible pour le moment : vérifie ton internet puis réessaie.";return}
+ $("ordersRecoveryMsg").textContent="Enregistrement…";
+ try{const {error}=await client.auth.updateUser({password});
+  if(error)throw error;
+  $("ordersNewPwd").value="";
+  const s=await client.auth.getSession();
+  const token=s.data&&s.data.session&&s.data.session.access_token;
+  if(token)sessionStorage.setItem("bo_sb_token",token);
+  history.replaceState(null,"",location.pathname);
+  $("ordersRecovery").style.display="none";showOrdersPanel();
+  $("ordersResetMsg").textContent="Nouveau mot de passe enregistré ✅ Tu peux voir tes commandes.";
+  if(ordersToken())loadOrders();}
+ catch(e){$("ordersNewPwd").value="";$("ordersRecoveryMsg").textContent="";
+  $("ordersRecoveryErr").textContent="Mot de passe non enregistré : rouvre le lien reçu par e-mail, ou demande un nouveau lien."}}
 function showOrdersPanel(){const on=!!ordersToken();$("ordersLogin").style.display=on?"none":"block";$("ordersPanel").style.display=on?"block":"none"}
 function ordersLogout(){sessionStorage.removeItem("bo_sb_token");ORDERS=[];showOrdersPanel();renderOrders()}
 async function ordersFetch(path,opts){const c=sbCfg();return fetch(c.url+"/rest/v1/"+path,{...opts,
@@ -273,7 +331,7 @@ function exportOrdersCsv(){const rows=filteredOrders();if(!rows.length)return al
  const csv="\ufeff"+cols.join(";")+"\n"+rows.map(o=>cols.map(c=>'"'+String(o[c]??"").replace(/"/g,'""')+'"').join(";")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
  a.download="commandes-precommandes.csv";a.click()}
-showOrdersPanel();if(ordersToken())loadOrders();
+showOrdersPanel();if(ordersToken())loadOrders();ordersCheckRecovery();
 (function(){const c=sbCfg();if(c.url)$("sburl").value=c.url;if(c.key)$("sbkey").value=c.key;
  if(sbReady())$("sbstatus").textContent="Branchement déjà enregistré ✅"})()
 render();
