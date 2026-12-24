@@ -80,9 +80,9 @@ button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:
 <button class="ghost" onclick="testSb()">🧪 Tester la connexion</button></div>
 <p class="small" id="sbstatus"></p></section>
 
-<section class="card"><h2>➕ Ajouter un produit</h2>
+<section class="card" id="formCard" style="scroll-margin-top:90px"><h2>➕ Ajouter un produit</h2>
 <input id="photo" type="file" accept="image/*" hidden>
-<button id="photoBtn" onclick="document.getElementById('photo').click()">📸<br>Choisir / prendre la photo</button>
+<button id="photoBtn" onclick="const f=document.getElementById('photo');f.value='';f.click()">📸<br>Choisir / prendre la photo</button>
 <img id="preview" alt="Photo du produit">
 <label>Nom exact du produit *</label><input id="name" placeholder="Ex : Crème Gingembre & Piment">
 <div class="row"><div><label>Prix (€) *</label><input id="price" inputmode="decimal" placeholder="55,90"></div>
@@ -96,12 +96,12 @@ button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:
 <label>Sur quels sites ? *</label>
 <div class="row" style="margin-bottom:10px"><button class="ghost" onclick="checkGroup('jr')">Tous les sites JR</button><button class="ghost" onclick="checkGroup('acc')">Accessoires</button><button class="ghost" onclick="checkGroup('all')">Tous</button></div>
 <div class="sites" id="sites"></div>
-<p class="err" id="formerr"></p>
+<p class="err" id="formerr" style="font-size:17px;background:#5c1038;border-radius:12px;padding:0 12px"></p>
 <button class="pink" onclick="saveProduct()">💾 Enregistrer le produit</button>
 </section>
 
-<section class="card" id="sacsCard"><h2>👜 Sacs sans marque — changer les photos (32)</h2>
-<p class="small">Tes sacs, montres et sandales de ce matin sont ici, ma belle 💗 Pour changer une photo toi-même : <b>1)</b> touche <b>📸 Changer la photo</b> sous le produit, <b>2)</b> choisis ta photo en haut, <b>3)</b> touche <b>Enregistrer le produit</b>, <b>4)</b> touche <b>🚀 Publier en ligne</b> sur le produit. Ta photo remplacera « Photo à venir » sur les 4 sites accessoires, sans doublon.</p>
+<section class="card" id="sacsCard" style="scroll-margin-top:90px"><h2>👜 Sacs sans marque — changer les photos (32)</h2>
+<p class="small">Tes sacs, montres et sandales de ce matin sont ici, ma belle 💗 Pour changer une photo toi-même : <b>1)</b> touche <b>📸 Changer la photo</b> sous le produit, <b>2)</b> choisis ta photo en haut, <b>3)</b> touche <b>💾 Enregistrer le produit</b> : ta photo s'enregistre <b>et se publie en ligne toute seule</b> ✅ Ta photo remplacera « Photo à venir » sur les 4 sites accessoires, sans doublon.</p>
 <input id="sacsSearch" placeholder="🔎 Rechercher un sac…" oninput="renderSacs()">
 <div id="sacsList"></div></section>
 
@@ -139,23 +139,55 @@ function lockNow(){sessionStorage.removeItem("bo_open");location.reload()}
 async function changePwd(){const n=prompt("Nouveau mot de passe (6 caractères minimum) :");if(!n)return;
  if(n.length<6)return alert("Trop court, 6 caractères minimum.");localStorage.setItem("bo_hash",await hash(n.trim()));alert("Mot de passe changé ✅ Note-le bien !")}
 function checkGroup(g){document.querySelectorAll(".sitebox").forEach(c=>{if(g==="all"||c.dataset.group===g)c.checked=true})}
+function shrinkDataUrl(dataUrl,maxDim,quality){return new Promise(res=>{const img=new Image();
+ img.onload=()=>{const s=Math.min(1,maxDim/Math.max(img.width,img.height));const c=document.createElement("canvas");
+ c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));
+ const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+ res(c.toDataURL("image/jpeg",quality))};
+ img.onerror=()=>res(dataUrl);img.src=dataUrl})}
+async function compressPhoto(dataUrl){let out=await shrinkDataUrl(dataUrl,1080,.78);
+ if(out.length>320000)out=await shrinkDataUrl(out,900,.68);
+ if(out.length>320000)out=await shrinkDataUrl(out,760,.6);
+ return out}
 $("photo").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
- img.onload=()=>{const s=Math.min(1,1200/Math.max(img.width,img.height));const c=document.createElement("canvas");
- c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
- photoData=c.toDataURL("image/jpeg",.82);$("preview").src=photoData;$("preview").style.display="block";URL.revokeObjectURL(img.src)};
+ img.onload=async()=>{const s=Math.min(1,1400/Math.max(img.width,img.height));const c=document.createElement("canvas");
+ c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const ctx=c.getContext("2d");
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+ photoData=await compressPhoto(c.toDataURL("image/jpeg",.85));
+ $("preview").src=photoData;$("preview").style.display="block";$("formerr").textContent="";
+ $("photoBtn").innerHTML="✅ Photo choisie — touche 💾 Enregistrer en bas";URL.revokeObjectURL(img.src)};
+ img.onerror=()=>{alert("Cette photo ne se lit pas sur le téléphone 📸\nEssaie une capture d'écran de la photo, puis choisis la capture.")};
  img.src=URL.createObjectURL(f)});
 function products(){try{return JSON.parse(localStorage.getItem("bo_products")||"[]")}catch(e){return[]}}
 function store(p){localStorage.setItem("bo_products",JSON.stringify(p))}
-function saveProduct(){const name=$("name").value.trim(),price=$("price").value.trim();
+async function saveProduct(){const name=$("name").value.trim(),price=$("price").value.trim();
  const sites=[...document.querySelectorAll(".sitebox:checked")].map(c=>c.value);
- if(!photoData||!name||!price||!sites.length){$("formerr").textContent="Il manque : "+[!photoData&&"photo",!name&&"nom",!price&&"prix",!sites.length&&"au moins 1 site"].filter(Boolean).join(", ");return}
- $("formerr").textContent="";let p=products();
+ if(!photoData||!name||!price||!sites.length){const manque=[!photoData&&"photo",!name&&"nom",!price&&"prix",!sites.length&&"au moins 1 site"].filter(Boolean).join(", ");
+  $("formerr").textContent="⚠️ Il manque : "+manque;$("formerr").scrollIntoView({behavior:"smooth",block:"center"});
+  alert("Il manque : "+manque);return}
+ $("formerr").textContent="";const wasEdit=editId;let p=products();
  const item={id:editId||Date.now(),name,price,oldprice:$("oldprice").value.trim(),cat:$("cat").value,desc:$("desc").value.trim(),sites,photo:photoData,date:new Date().toISOString()};
- if(editId)p=p.map(x=>x.id===editId?item:x);else p.unshift(item);
- try{store(p)}catch(e){alert("Mémoire du téléphone pleine : envoie tes produits à Muse puis supprime les anciens.");return}
+ const old=p.find(x=>x.id===item.id);if(old&&old.published&&old.photo===item.photo)item.published=true;
+ const put=()=>{p=products();if(wasEdit)p=p.map(x=>x.id===wasEdit?item:x);else if(!p.some(x=>x.id===item.id))p.unshift(item);else p=p.map(x=>x.id===item.id?item:x);store(p)};
+ try{put()}catch(e){
+  // Memoire pleine : on allege la photo et on reessaie, au lieu d'abandonner
+  try{item.photo=await shrinkDataUrl(item.photo,820,.62);put()}
+  catch(e2){try{item.photo=await shrinkDataUrl(item.photo,640,.52);put()}
+   catch(e3){$("formerr").textContent="⚠️ Mémoire du téléphone pleine : touche 🚀 Publier en ligne sur tes produits déjà prêts, puis réessaie.";
+    alert("Mémoire du téléphone pleine 💗\nTouche 🚀 Publier en ligne sur un produit déjà prêt pour faire de la place, puis réessaie.");return}}}
+ const isSac=item.id>=2026122401&&item.id<=2026122432;
  editId=null;photoData="";["name","price","oldprice","desc"].forEach(i=>$(i).value="");
  document.querySelectorAll(".sitebox").forEach(c=>c.checked=false);$("preview").style.display="none";$("photo").value="";
- render();alert("Produit enregistré ✅ "+name);window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}
+ $("photoBtn").innerHTML="📸<br>Choisir / prendre la photo";render();
+ if(isSac&&item.photo!==SACS_PLACEHOLDER){
+  const ok=await publishP(item.id,true);
+  if(ok){ // photo en ligne : on garde une miniature legere pour pouvoir faire les 32 sacs
+   try{const thumb=await shrinkDataUrl(item.photo,420,.62);let q=products();
+    q=q.map(x=>x.id===item.id?{...x,photo:thumb,published:true}:x);store(q);render()}catch(e){}
+   alert("Photo enregistrée et publiée en ligne ✅ "+name+"\nElle est sur tes 4 sites accessoires 💗");
+  }else alert("Photo enregistrée ✅ "+name+"\nPas encore publiée : touche 🚀 Publier en ligne sur le produit.");
+  $("sacsCard").scrollIntoView({behavior:"smooth"});return}
+ alert("Produit enregistré ✅ "+name);window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}
 function payLinks(x){const map={"JR Signature":"QXPGKQU5","JR Cosmétiques Boutique":"QXPGKQU5","jrrcosmetics":"QXPGKQU5","jrcosmetics972":"QXPGKQU5","JR Mon Bien-Être":"QXPGKQU5","JR Beauty Glams":"QXPGKQU5","JR Beauty Bien-Être":"QXPGKQU5","JR Cheveux Afro":"QXPGKQU5","JR Astuces Maison":"QXPGKQU5","Body Gain Luxury":"QTV6Y08T","FJ Sacré":"QTV6Y08T","JR Shop 972 luxe":"QOJK1M5L","Bon plan accès 972":"QOJK1M5L","Bon plan prestige 972":"QOJK1M5L"};const codes=[...new Set(x.sites.map(s=>map[s]).filter(Boolean))];return `<div class="paylinks">${codes.map(c=>`<a class="sumup" target="_blank" rel="noopener" href="https://pay.sumup.com/r/s/${c}">💳 SumUp</a>`).join("")}<a target="_blank" rel="noopener" href="https://splitipay.com/app/pay/?ref=d2841bf5ba24">Splitipay 2×200 €</a><a target="_blank" rel="noopener" href="https://splitipay.com/app/pay/?ref=80f24fbe7a13">Splitipay 3×300 €</a><a target="_blank" rel="noopener" href="https://splitipay.com/app/pay/?ref=a4a054a82ba4">Splitipay 4×400 €</a></div>`}
 
 // SACS-SANS-MARQUE-BO : les 32 sacs/montres/sandales du 24 dec, photos a changer par elle seule
@@ -167,7 +199,7 @@ function seedSacs(){if(localStorage.getItem("bo_sacs_seeded_v1"))return;let p=pr
  try{store(p);localStorage.setItem("bo_sacs_seeded_v1","1")}catch(e){}}
 function renderSacs(){const el=$("sacsList");if(!el)return;const q=($("sacsSearch").value||"").toLowerCase();
  const mine=products().filter(x=>x.id>=2026122401&&x.id<=2026122432&&x.name.toLowerCase().includes(q));
- el.innerHTML=mine.map(x=>`<div class="prod"><img src="${x.photo}"><div style="flex:1"><b>${x.name.replace(/</g,"&lt;")}</b><div class="price">${x.price} € ${x.oldprice?`<s style="color:#aaa;font-size:14px">${x.oldprice} €</s>`:""}</div><div class="small">${x.photo===SACS_PLACEHOLDER?"📷 Photo à venir — à remplacer par la tienne":"✅ Ta photo est en place"}<br>${x.sites.join(" • ")}</div><div class="actions"><button class="pink" style="width:auto" onclick="editP(${x.id})">📸 Changer la photo</button><button class="gold" style="width:auto" onclick="publishP(${x.id})">🚀 Publier en ligne</button></div></div></div>`).join("")||'<p class="small">Aucun sac avec cette recherche.</p>'}
+ el.innerHTML=mine.map(x=>`<div class="prod"><img src="${x.photo}"><div style="flex:1"><b>${x.name.replace(/</g,"&lt;")}</b><div class="price">${x.price} € ${x.oldprice?`<s style="color:#aaa;font-size:14px">${x.oldprice} €</s>`:""}</div><div class="small">${x.photo===SACS_PLACEHOLDER?"📷 Photo à venir — à remplacer par la tienne":(x.published?"🚀 Ta photo est en ligne sur tes sites":"✅ Ta photo est en place — touche 🚀 Publier en ligne")}<br>${x.sites.join(" • ")}</div><div class="actions"><button class="pink" style="width:auto" onclick="editP(${x.id})">📸 Changer la photo</button><button class="gold" style="width:auto" onclick="publishP(${x.id})">🚀 Publier en ligne</button></div></div></div>`).join("")||'<p class="small">Aucun sac avec cette recherche.</p>'}
 
 function render(){const q=($("search").value||"").toLowerCase();const p=products();$("count").textContent=p.length;
  $("list").innerHTML=p.filter(x=>x.name.toLowerCase().includes(q)).map(x=>`<div class="prod"><img src="${x.photo}">
@@ -179,7 +211,7 @@ function delP(id){if(!confirm("Supprimer ce produit ?"))return;store(products().
 function editP(id){const x=products().find(p=>p.id===id);if(!x)return;editId=id;photoData=x.photo;
  $("preview").src=x.photo;$("preview").style.display="block";$("name").value=x.name;$("price").value=x.price;
  $("oldprice").value=x.oldprice||"";$("cat").value=x.cat;$("desc").value=x.desc||"";
- document.querySelectorAll(".sitebox").forEach(c=>c.checked=x.sites.includes(c.value));window.scrollTo({top:0,behavior:"smooth"})}
+ document.querySelectorAll(".sitebox").forEach(c=>c.checked=x.sites.includes(c.value));$("formerr").textContent="";$("photoBtn").innerHTML="📸<br>Touche ici pour choisir ta photo";$("formCard").scrollIntoView({behavior:"smooth"})}
 function payload(){return {backoffice:"JR",exporte_le:new Date().toISOString(),produits:products()}}
 function downloadData(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(payload(),null,2)],{type:"application/json"}));
  a.download="produits-back-office-jr.json";a.click()}
@@ -205,14 +237,16 @@ async function testSb(){if(!sbReady()){$("sbstatus").textContent="Enregistre d'a
  try{const r=await sbFetch("produits_jr?select=id&limit=1",{method:"GET"});
   $("sbstatus").textContent=r.ok?"Connexion OK ✅ Tu peux publier tes produits en ligne.":await sbErr(r)}
  catch(e){$("sbstatus").textContent="Connexion impossible : vérifie l'adresse du projet et ton internet."}}
-async function publishP(id){const x=products().find(p=>p.id===id);if(!x)return;if(x.photo===SACS_PLACEHOLDER){alert("Choisis d'abord ta photo 📸\nTouche « Changer la photo », choisis ton image, Enregistrer, puis Publier en ligne.");return}
- if(!sbReady()){alert("Branchement Supabase pas encore fait : remplis la section 🔌 en haut, puis réessaie.");window.scrollTo({top:0,behavior:"smooth"});return}
- if(!confirm("Publier « "+x.name+" » en ligne sur : "+x.sites.join(", ")+" ?"))return;
+async function publishP(id,auto){const x=products().find(p=>p.id===id);if(!x)return false;
+ if(x.photo===SACS_PLACEHOLDER){if(!auto)alert("Choisis d'abord ta photo 📸\nTouche « Changer la photo », choisis ton image, puis Enregistrer.");return false}
+ if(!sbReady()){if(!auto){alert("Branchement Supabase pas encore fait : remplis la section 🔌 en haut, puis réessaie.");window.scrollTo({top:0,behavior:"smooth"})}return false}
+ if(!auto&&!confirm("Publier « "+x.name+" » en ligne sur : "+x.sites.join(", ")+" ?"))return false;
  try{const r=await sbFetch("produits_jr",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},
    body:JSON.stringify({id:x.id,name:x.name,price:x.price,oldprice:x.oldprice||"",cat:x.cat,descr:x.desc||"",sites:x.sites,photo:x.photo})});
-  if(r.ok)alert("Publié en ligne ✅ "+x.name+"\nRecharge le site coché pour le voir.");
-  else alert("Publication refusée. "+await sbErr(r))}
- catch(e){alert("Publication impossible : vérifie ton internet puis réessaie.")}}
+  if(r.ok){try{let q=products();q=q.map(p=>p.id===id?{...p,published:true}:p);store(q);render()}catch(e){}
+   if(!auto)alert("Publié en ligne ✅ "+x.name+"\nRecharge le site coché pour le voir.");return true}
+  if(!auto)alert("Publication refusée. "+await sbErr(r));return false}
+ catch(e){if(!auto)alert("Publication impossible : vérifie ton internet puis réessaie.");return false}}
 
 let ORDERS=[];
 const ORDER_STATUS={nouvelle:"🆕 Nouvelle",contactee:"📞 Contactée",en_attente_paiement:"⏳ En attente de paiement",lien_paiement_envoye:"💳 Lien paiement envoyé",payee:"✅ Payée",en_preparation:"📦 En préparation",expediee:"🚚 Expédiée",livree:"🏠 Livrée",annulee:"❌ Annulée"};
