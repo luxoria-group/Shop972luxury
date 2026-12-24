@@ -48,6 +48,11 @@ button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:
 
 
 
+<section class="card" id="galerieCard" style="scroll-margin-top:90px"><h2>🖼️ Galerie sacs — change les 6 photos</h2>
+<p class="small">Ce sont les <b>6 photos « Nos sacs en illustration »</b> de tes sites, ma belle 💗 Elles sont numérotées <b>1 à 6</b> dans l'ordre d'affichage. Pour changer une photo toi-même : <b>1)</b> touche <b>📸 Changer la photo</b> sous le numéro, <b>2)</b> choisis ta photo : elle s'enregistre <b>et se publie en ligne toute seule</b> ✅ sur tes 4 sites accessoires (JR Shop 972 luxe, Bon plan accès 972, Bon plan prestige 972, Shop972luxury).</p>
+<input id="galeriePhoto" type="file" accept="image/*" style="display:none">
+<div id="galerieList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px"></div></section>
+
 <section class="card" id="ordersCard"><h2>🛒 Commandes &amp; précommandes (<span id="ordersCount">0</span>)</h2>
 <p class="small">Parcours : la cliente s’enregistre d’abord (coordonnées + commande), puis elle te contacte sur WhatsApp avec sa référence, et tu lui envoies le lien de paiement exact. Tableau privé Supabase : seules les commandes envoyées depuis tes sites arrivent ici. Connecte-toi avec le compte Supabase Auth <b>jujulegares@gmail.com</b> créé dans Supabase. Ne donne jamais ce mot de passe à Muse ni dans le chat.</p>
 <div id="ordersLogin">
@@ -213,12 +218,22 @@ function renderSacs(){const el=$("sacsList");if(!el)return;const q=($("sacsSearc
  const mine=all32.filter(x=>x.cat!=="Montres"&&x.name.toLowerCase().includes(q));
  el.innerHTML=mine.map(sacCard).join("")||'<p class="small">Aucun sac avec cette recherche. Tes montres sont en haut de la page ⌚</p>'}
 
-function render(){const q=($("search").value||"").toLowerCase();const p=products();$("count").textContent=p.length;
+
+const GALERIE_POS=["en haut à gauche","en haut à droite","au milieu à gauche","au milieu à droite","en bas à gauche","en bas à droite"];
+function seedGalerie(){let p=products();const ids=new Set(p.map(x=>x.id));let changed=false;
+ for(let n=1;n<=6;n++){const id=2026122450+n;if(!ids.has(id)){p.push({id,name:"Galerie sacs — Photo "+n,price:"0",oldprice:"",cat:"Galerie sacs",desc:"Photo de la galerie Nos sacs en illustration.",sites:SACS_SITES.slice(),photo:SACS_PLACEHOLDER,date:new Date().toISOString()});changed=true}}
+ if(changed){try{store(p)}catch(e){}}}
+function galerieCard(x){const n=x.id-2026122450;return `<div class="prod" style="flex-direction:column;align-items:stretch"><img src="${x.photo}" style="width:100%;height:150px;object-fit:cover;border-radius:14px"><div><b>🖼️ Photo ${n} — ${GALERIE_POS[n-1]}</b><div class="small">${x.photo===SACS_PLACEHOLDER?"📷 Photo actuelle du site — touche Changer pour mettre la tienne":(x.published?"🚀 Ta photo est en ligne sur tes 4 sites":"✅ Ta photo est en place — touche 🚀 Publier en ligne")}</div><div class="actions"><button class="pink" style="width:auto" onclick="changeGalerie(${x.id})">📸 Changer la photo</button><button class="gold" style="width:auto" onclick="publishP(${x.id})">🚀 Publier en ligne</button></div></div></div>`}
+function renderGalerie(){const el=$("galerieList");if(!el)return;const mine=products().filter(x=>x.id>=2026122451&&x.id<=2026122456).sort((a,b)=>a.id-b.id);
+ el.innerHTML=mine.map(galerieCard).join("")||'<p class="small">Ta galerie arrive ici 🖼️</p>'}
+let galerieEditId=null;
+function changeGalerie(id){galerieEditId=id;const inp=$("galeriePhoto");inp.value="";inp.click()}
+function render(){const q=($("search").value||"").toLowerCase();const p=products().filter(x=>!(x.id>=2026122451&&x.id<=2026122456));$("count").textContent=p.length;
  $("list").innerHTML=p.filter(x=>x.name.toLowerCase().includes(q)).map(x=>`<div class="prod"><img src="${x.photo}">
  <div style="flex:1"><b>${x.name.replace(/</g,"&lt;")}</b><div class="price">${x.price} € ${x.oldprice?`<s style="color:#aaa;font-size:14px">${x.oldprice} €</s>`:""}</div>
  <div class="small">${x.cat}<br>${x.sites.join(" • ")}</div>
  ${payLinks(x)}<div class="actions"><button class="pink" style="width:auto" onclick="publishP(${x.id})">🚀 Publier en ligne</button><button class="ghost" onclick="editP(${x.id})">✏️ Modifier</button>
- <button class="ghost" onclick="delP(${x.id})">🗑️ Supprimer</button></div></div></div>`).join("")||'<p class="small">Aucun produit pour le moment. Ajoute ta première photo ci-dessus 📸</p>';renderSacs()}
+ <button class="ghost" onclick="delP(${x.id})">🗑️ Supprimer</button></div></div></div>`).join("")||'<p class="small">Aucun produit pour le moment. Ajoute ta première photo ci-dessus 📸</p>';renderSacs();renderGalerie()}
 function delP(id){if(!confirm("Supprimer ce produit ?"))return;store(products().filter(x=>x.id!==id));render()}
 function editP(id){const x=products().find(p=>p.id===id);if(!x)return;editId=id;photoData=x.photo;
  $("preview").src=x.photo;$("preview").style.display="block";$("name").value=x.name;$("price").value=x.price;
@@ -397,5 +412,24 @@ function exportOrdersCsv(){const rows=filteredOrders();if(!rows.length)return al
 showOrdersPanel();if(ordersToken())loadOrders();ordersCheckRecovery();
 (function(){const c=sbCfg();if(c.url)$("sburl").value=c.url;if(c.key)$("sbkey").value=c.key;
  if(sbReady())$("sbstatus").textContent="Branchement déjà enregistré ✅"})()
-seedSacs();render();
+
+$("galeriePhoto").addEventListener("change",e=>{const f=e.target.files[0];if(!f||!galerieEditId)return;const id=galerieEditId;const img=new Image();
+ img.onload=async()=>{const s=Math.min(1,1400/Math.max(img.width,img.height));const c=document.createElement("canvas");
+  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const ctx=c.getContext("2d");
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+  let photo=await compressPhoto(c.toDataURL("image/jpeg",.85));URL.revokeObjectURL(img.src);
+  const put=()=>{let p=products();p=p.map(x=>x.id===id?{...x,photo,published:false}:x);store(p)};
+  try{put()}catch(err){try{photo=await shrinkDataUrl(photo,820,.62);put()}
+   catch(e2){try{photo=await shrinkDataUrl(photo,640,.52);put()}
+    catch(e3){alert("Mémoire du téléphone pleine 💗\nTouche 🚀 Publier en ligne sur un produit déjà prêt pour faire de la place, puis réessaie.");return}}}
+  render();
+  const ok=await publishP(id,true);
+  if(ok){try{const thumb=await shrinkDataUrl(photo,420,.62);let q=products();
+    q=q.map(x=>x.id===id?{...x,photo:thumb,published:true}:x);store(q);render()}catch(err){}
+   alert("Photo de galerie enregistrée et publiée en ligne ✅\nElle remplace l'ancienne sur tes 4 sites accessoires 💗");
+  }else alert("Photo de galerie enregistrée ✅\nPas encore publiée : touche 🚀 Publier en ligne sous la photo.");
+  $("galerieCard").scrollIntoView({behavior:"smooth"})};
+ img.onerror=()=>{alert("Cette photo ne se lit pas sur le téléphone 📸\nEssaie une capture d'écran de la photo, puis choisis la capture.")};
+ img.src=URL.createObjectURL(f)});
+seedSacs();seedGalerie();render();
 </script></body></html>
