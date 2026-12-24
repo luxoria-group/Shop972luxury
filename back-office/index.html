@@ -27,7 +27,11 @@ button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:
 .order{background:#2b1220;border:1px solid #8a5570;border-radius:16px;padding:14px;margin:10px 0;line-height:1.5}
 .order.new{border:2px solid #f6c453}.order h3{margin:0 0 4px;font-size:18px}.order .ref{color:#f6c453;font-weight:900}
 .badge{display:inline-block;border-radius:999px;padding:3px 9px;background:#e91e7f;color:#fff;font-size:12px;font-weight:800}
-.badge.pre{background:#7b4b00}.order a{color:#ffd7ea;font-weight:800}.order select{padding:10px;font-size:15px;margin-top:8px}
+.badge.pre{background:#7b4b00}
+#montresCard{border:2px solid #f6c453;background:linear-gradient(180deg,#2e1424,#22101b)}
+#montresCard h2{color:#f6c453}
+#montresList .prod{border:2px solid #d4af37}
+#montresList .prod img{width:96px;height:96px}.order a{color:#ffd7ea;font-weight:800}.order select{padding:10px;font-size:15px;margin-top:8px}
 @media(max-width:520px){.sites{grid-template-columns:1fr}}
 </style></head><body>
 <div id="lock"><div class="lockbox"><div class="logo">👑</div><h1>Back Office <span>JR</span></h1>
@@ -38,6 +42,10 @@ button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:
 <header><h1>👑 Back Office <span>JR</span></h1><div class="sub">Mes boutiques • Commandes, précommandes et produits</div></header>
 <main>
 <div class="note"><b>Comment ça marche :</b> ajoute ta photo, le nom exact, le prix, la catégorie, coche les sites, puis <b>Enregistrer</b>. Ensuite touche <b>Publier en ligne</b> sur le produit : il part directement sur tes sites, sans passer par Muse. Tes photos restent les tiennes, sous ta responsabilité.</div>
+<section class="card" id="montresCard" style="scroll-margin-top:90px"><h2>⌚ Montres sans marque — mets tes photos (3)</h2>
+<p class="small">Tes <b>3 montres</b> sont en avant ici, ma belle 💗 Pour mettre ta photo toi-même : <b>1)</b> touche <b>📸 Changer la photo</b> sous la montre, <b>2)</b> choisis ta photo en haut, <b>3)</b> touche <b>💾 Enregistrer le produit</b> : ta photo s'enregistre <b>et se publie en ligne toute seule</b> ✅ sur tes 4 sites accessoires, sans doublon.</p>
+<div id="montresList"></div></section>
+
 
 
 <section class="card" id="ordersCard"><h2>🛒 Commandes &amp; précommandes (<span id="ordersCount">0</span>)</h2>
@@ -100,8 +108,8 @@ button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:
 <button class="pink" onclick="saveProduct()">💾 Enregistrer le produit</button>
 </section>
 
-<section class="card" id="sacsCard" style="scroll-margin-top:90px"><h2>👜 Sacs sans marque — changer les photos (32)</h2>
-<p class="small">Tes sacs, montres et sandales de ce matin sont ici, ma belle 💗 Pour changer une photo toi-même : <b>1)</b> touche <b>📸 Changer la photo</b> sous le produit, <b>2)</b> choisis ta photo en haut, <b>3)</b> touche <b>💾 Enregistrer le produit</b> : ta photo s'enregistre <b>et se publie en ligne toute seule</b> ✅ Ta photo remplacera « Photo à venir » sur les 4 sites accessoires, sans doublon.</p>
+<section class="card" id="sacsCard" style="scroll-margin-top:90px"><h2>👜 Sacs sans marque — changer les photos (29)</h2>
+<p class="small">Tes sacs et sandales de ce matin sont ici, ma belle 💗 Tes <b>3 montres</b> sont en avant tout en haut de la page ⌚ Pour changer une photo toi-même : <b>1)</b> touche <b>📸 Changer la photo</b> sous le produit, <b>2)</b> choisis ta photo en haut, <b>3)</b> touche <b>💾 Enregistrer le produit</b> : ta photo s'enregistre <b>et se publie en ligne toute seule</b> ✅ Ta photo remplacera « Photo à venir » sur les 4 sites accessoires, sans doublon.</p>
 <input id="sacsSearch" placeholder="🔎 Rechercher un sac…" oninput="renderSacs()">
 <div id="sacsList"></div></section>
 
@@ -186,7 +194,7 @@ async function saveProduct(){const name=$("name").value.trim(),price=$("price").
     q=q.map(x=>x.id===item.id?{...x,photo:thumb,published:true}:x);store(q);render()}catch(e){}
    alert("Photo enregistrée et publiée en ligne ✅ "+name+"\nElle est sur tes 4 sites accessoires 💗");
   }else alert("Photo enregistrée ✅ "+name+"\nPas encore publiée : touche 🚀 Publier en ligne sur le produit.");
-  $("sacsCard").scrollIntoView({behavior:"smooth"});return}
+  $(item.cat==="Montres"?"montresCard":"sacsCard").scrollIntoView({behavior:"smooth"});return}
  alert("Produit enregistré ✅ "+name);window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}
 function payLinks(x){const map={"JR Signature":"QXPGKQU5","JR Cosmétiques Boutique":"QXPGKQU5","jrrcosmetics":"QXPGKQU5","jrcosmetics972":"QXPGKQU5","JR Mon Bien-Être":"QXPGKQU5","JR Beauty Glams":"QXPGKQU5","JR Beauty Bien-Être":"QXPGKQU5","JR Cheveux Afro":"QXPGKQU5","JR Astuces Maison":"QXPGKQU5","Body Gain Luxury":"QTV6Y08T","FJ Sacré":"QTV6Y08T","JR Shop 972 luxe":"QOJK1M5L","Bon plan accès 972":"QOJK1M5L","Bon plan prestige 972":"QOJK1M5L"};const codes=[...new Set(x.sites.map(s=>map[s]).filter(Boolean))];return `<div class="paylinks">${codes.map(c=>`<a class="sumup" target="_blank" rel="noopener" href="https://pay.sumup.com/r/s/${c}">💳 SumUp</a>`).join("")}<a target="_blank" rel="noopener" href="https://splitipay.com/app/pay/?ref=d2841bf5ba24">Splitipay 2×200 €</a><a target="_blank" rel="noopener" href="https://splitipay.com/app/pay/?ref=80f24fbe7a13">Splitipay 3×300 €</a><a target="_blank" rel="noopener" href="https://splitipay.com/app/pay/?ref=a4a054a82ba4">Splitipay 4×400 €</a></div>`}
 
@@ -197,9 +205,13 @@ const SACS=[["Mini sac", "75", "", "Sacs & Cabas"], ["Sac en dôme", "100", "", 
 function seedSacs(){if(localStorage.getItem("bo_sacs_seeded_v1"))return;let p=products();const ids=new Set(p.map(x=>x.id));
  SACS.forEach((s,i)=>{const id=2026122401+i;if(!ids.has(id))p.push({id,name:s[0],price:s[1],oldprice:s[2],cat:s[3],desc:"Modèle sans logo. Précommande 2 à 3 semaines, paiement à la commande. Livraison Martinique 14,90 € en plus.",sites:SACS_SITES.slice(),photo:SACS_PLACEHOLDER,date:new Date().toISOString()})});
  try{store(p);localStorage.setItem("bo_sacs_seeded_v1","1")}catch(e){}}
+function sacCard(x){return `<div class="prod"><img src="${x.photo}"><div style="flex:1"><b>${x.cat==="Montres"?"⌚ ":""}${x.name.replace(/</g,"&lt;")}</b><div class="price">${x.price} € ${x.oldprice?`<s style="color:#aaa;font-size:14px">${x.oldprice} €</s>`:""}</div><div class="small">${x.photo===SACS_PLACEHOLDER?"📷 Photo à venir — à remplacer par la tienne":(x.published?"🚀 Ta photo est en ligne sur tes sites":"✅ Ta photo est en place — touche 🚀 Publier en ligne")}<br>${x.sites.join(" • ")}</div><div class="actions"><button class="pink" style="width:auto" onclick="editP(${x.id})">📸 Changer la photo</button><button class="gold" style="width:auto" onclick="publishP(${x.id})">🚀 Publier en ligne</button></div></div></div>`}
 function renderSacs(){const el=$("sacsList");if(!el)return;const q=($("sacsSearch").value||"").toLowerCase();
- const mine=products().filter(x=>x.id>=2026122401&&x.id<=2026122432&&x.name.toLowerCase().includes(q));
- el.innerHTML=mine.map(x=>`<div class="prod"><img src="${x.photo}"><div style="flex:1"><b>${x.name.replace(/</g,"&lt;")}</b><div class="price">${x.price} € ${x.oldprice?`<s style="color:#aaa;font-size:14px">${x.oldprice} €</s>`:""}</div><div class="small">${x.photo===SACS_PLACEHOLDER?"📷 Photo à venir — à remplacer par la tienne":(x.published?"🚀 Ta photo est en ligne sur tes sites":"✅ Ta photo est en place — touche 🚀 Publier en ligne")}<br>${x.sites.join(" • ")}</div><div class="actions"><button class="pink" style="width:auto" onclick="editP(${x.id})">📸 Changer la photo</button><button class="gold" style="width:auto" onclick="publishP(${x.id})">🚀 Publier en ligne</button></div></div></div>`).join("")||'<p class="small">Aucun sac avec cette recherche.</p>'}
+ const all32=products().filter(x=>x.id>=2026122401&&x.id<=2026122432);
+ const montres=all32.filter(x=>x.cat==="Montres");
+ const mel=$("montresList");if(mel)mel.innerHTML=montres.map(sacCard).join("")||'<p class="small">Tes montres arrivent ici ⌚</p>';
+ const mine=all32.filter(x=>x.cat!=="Montres"&&x.name.toLowerCase().includes(q));
+ el.innerHTML=mine.map(sacCard).join("")||'<p class="small">Aucun sac avec cette recherche. Tes montres sont en haut de la page ⌚</p>'}
 
 function render(){const q=($("search").value||"").toLowerCase();const p=products();$("count").textContent=p.length;
  $("list").innerHTML=p.filter(x=>x.name.toLowerCase().includes(q)).map(x=>`<div class="prod"><img src="${x.photo}">
