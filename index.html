@@ -290,4 +290,68 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </script>
 <!-- /Panier WhatsApp Waiade -->
 
+<!-- Boutons de partage : produit + site entier (24 dec 2026) -->
+<style id="jr-share-style">
+.jr-share-btn{display:inline-flex;align-items:center;gap:6px;margin:12px auto 4px;padding:9px 18px;border:2px solid #c9a24b;border-radius:999px;background:#fff;color:#5b2333;font:700 14px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.jr-share-btn:active{transform:scale(.97)}
+.jr-share-site-wrap{text-align:center;margin:14px auto;position:relative;z-index:5}
+.jr-share-site-btn{font-size:15px;padding:11px 22px}
+.jr-share-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#2b1220;color:#fff;padding:12px 20px;border-radius:999px;font:600 14px system-ui,sans-serif;z-index:99999;box-shadow:0 4px 18px rgba(0,0,0,.35);opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+.jr-share-toast.show{opacity:1}
+</style>
+<script id="jr-share-script">
+(function(){
+if(window.__jrShareV1)return;window.__jrShareV1=true;
+function toast(msg){var t=document.querySelector('.jr-share-toast');if(!t){t=document.createElement('div');t.className='jr-share-toast';document.body.appendChild(t);}t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}
+function copyLink(url){function done(){toast('Lien copié ✅ Colle-le où tu veux le partager');}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){fallback();});}else{fallback();}
+ function fallback(){var ta=document.createElement('textarea');ta.value=url;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){toast(url);}ta.remove();}}
+function share(title,text,url){
+ if(navigator.share){navigator.share({title:title,text:text,url:url}).catch(function(e){if(e&&e.name!=='AbortError')copyLink(url);});}
+ else{copyLink(url);}}
+function slug(s){return (s||'produit').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'produit';}
+function siteShare(){
+ if(document.querySelector('.jr-share-site-wrap'))return;
+ var wrap=document.createElement('div');wrap.className='jr-share-site-wrap';
+ var b=document.createElement('button');b.type='button';b.className='jr-share-btn jr-share-site-btn';
+ b.textContent='🔗 Partager ce site';
+ b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();
+  var url=location.origin+location.pathname;
+  share(document.title,'Découvre '+document.title+' ✨',url);});
+ wrap.appendChild(b);
+ var h=document.querySelector('h1');
+ if(h&&h.parentNode){h.parentNode.insertBefore(wrap,h.nextSibling);}
+ else{document.body.insertBefore(wrap,document.body.firstChild);}}
+function cardTitle(card){
+ var h=card.querySelector('h2,h3,h4,[class*="title"],[class*="name"],strong');
+ var t=h?h.textContent.replace(/\s+/g,' ').trim():'';
+ return t.slice(0,90);}
+function addButtons(root){
+ var cards=(root||document).querySelectorAll('.jr-card,.fj-card,.product,.card,article');
+ cards.forEach(function(card){
+  if(card.dataset.jrShare)return;
+  if(card.closest('header,nav,footer'))return;
+  var strong=card.matches('.jr-card,.fj-card,.product');
+  var txt=card.textContent||'';
+  if(!strong&&txt.indexOf('€')===-1&&txt.indexOf('Prix sur WhatsApp')===-1)return;
+  var title=cardTitle(card);if(!title)return;
+  if(card.parentElement&&card.parentElement.closest&&card.parentElement.closest('[data-jr-share]'))return;
+  card.dataset.jrShare='1';
+  if(!card.id){var base='produit-'+slug(title),id=base,n=2;while(document.getElementById(id)){id=base+'-'+n;n++;}card.id=id;}
+  var priceMatch=txt.match(/\d+[.,]\d{2}\s*€|\d+\s*€/);
+  var b=document.createElement('button');b.type='button';b.className='jr-share-btn';
+  b.textContent='🔗 Partager ce produit';
+  b.setAttribute('aria-label','Partager '+title);
+  b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();
+   var url=location.origin+location.pathname+'#'+card.id;
+   share(title,title+(priceMatch?' — '+priceMatch[0]:'')+' ✨ Découvre-le ici :',url);});
+  var holder=document.createElement('div');holder.style.textAlign='center';holder.appendChild(b);
+  card.appendChild(holder);});}
+function init(){siteShare();addButtons(document);
+ var pending=false;
+ var obs=new MutationObserver(function(){if(pending)return;pending=true;setTimeout(function(){pending=false;addButtons(document);},400);});
+ obs.observe(document.body,{childList:true,subtree:true});}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
+})();
+</script>
 </body></html>
