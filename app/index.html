@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a0f14">
+<meta name="description" content="Tous les sites JR, FJ, accessoires et JS Mobile dans une seule application gratuite.">
+<title>LUXORIA — Mes Boutiques</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LUXORIA">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#fff8f5;color:#24131b}
+header{background:linear-gradient(135deg,#1a0f14,#4a1530 55%,#b8862b);color:#fff;padding:28px 18px 22px;text-align:center}
+header img{width:92px;height:92px;border-radius:24px;box-shadow:0 10px 30px #0006}
+h1{margin:12px 0 4px;font-size:30px;letter-spacing:3px}header p{margin:0;opacity:.92}
+main{max-width:760px;margin:auto;padding:16px 14px 40px}
+#install{display:none;width:100%;border:0;border-radius:16px;padding:16px;background:#c2185b;color:#fff;font-size:17px;font-weight:800;margin:6px 0 14px;cursor:pointer}
+.help{background:#fff;border:1px solid #f3d7c8;border-radius:16px;padding:14px 16px;line-height:1.45}
+input{width:100%;padding:15px 16px;border:1px solid #e8c9d4;border-radius:16px;font-size:16px;margin:16px 0 10px;background:#fff}
+.filters{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}.filters button{white-space:nowrap;border:1px solid #e8c9d4;background:#fff;border-radius:999px;padding:10px 15px;font-weight:700;cursor:pointer}.filters button.on{background:#1a0f14;color:#f6d47c;border-color:#1a0f14}
+h2{margin:22px 4px 10px;font-size:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.card{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid #f0d9e2;border-radius:18px;padding:16px;box-shadow:0 4px 16px #7a2b4a12}
+.card b{display:block;font-size:17px;margin-bottom:5px}.card span{display:block;color:#6d5560;line-height:1.35;font-size:14px}.card em{display:block;margin-top:10px;color:#b8862b;font-style:normal;font-weight:800;font-size:13px}
+footer{text-align:center;color:#8a6b76;padding:20px;font-size:13px}
+</style>
+</head>
+<body>
+<header><img src="icons/icon.svg" alt="LUXORIA"><h1>LUXORIA</h1><p>✨ Toutes mes boutiques dans une seule application ✨</p></header>
+<main>
+<button id="install">📲 Installer l’application gratuite</button>
+<div class="help"><b>Pour l’installer :</b><br>📱 <b>iPhone :</b> Partager → « Sur l’écran d’accueil ».<br>🤖 <b>Android :</b> bouton ci-dessus, ou menu ⋮ → « Installer l’application ».<br>Aucun compte, aucun paiement.</div>
+<input id="q" type="search" placeholder="🔎 Rechercher une boutique…" aria-label="Rechercher">
+<nav class="filters" id="filters"></nav>
+<div id="list"></div>
+</main>
+<footer>LUXORIA GROUP • JR • FJ • Accessoires • JS Mobile</footer>
+<script>
+const SITES=[
+["JR Cosmétiques","JR Signature","Boutique principale rose et or","https://cosmetics-972.github.io/","0696 058325"],
+["JR Cosmétiques","JR Cosmétiques Boutique","Minceur, formes et bien-être","https://cosmetics-972.github.io/JR-Cosmetics-Boutique/","0696 058325"],
+["JR Cosmétiques","JR Mon Bien-Être","Crème Gingembre et routines JR","https://cosmetics-972.github.io/JR-Mon-Bien-Etre/","0696 058325"],
+["JR Cosmétiques","JR Beauty Glams","Beauté et soins JR","https://cosmetics-972.github.io/JR-BEAUTY-GLAM-S/","0696 058325"],
+["JR Cosmétiques","JR Beauty Bien-Être","Bien-être et confiance","https://cosmetics-972.github.io/JR-BEAUTY-Bien-Etre/","0696 058325"],
+["JR Cosmétiques","jrrcosmetics","Boutique JR","https://cosmetics-972.github.io/jrrcosmetics/","0696 058325"],
+["JR Cosmétiques","jrcosmetics972","Boutique JR 972","https://cosmetics-972.github.io/jrcosmetics972/","0696 058325"],
+["JR Cosmétiques","Ebooks JR Cosmétiques","Guides et programmes JR","https://cosmetics-972.github.io/liens/ebooks-jr-cosmetiques/","0696 058325"],
+["JR Cosmétiques","Espace Formations","Formations JR et Divine Grâce","https://cosmetics-972.github.io/liens/espace-formations/",""],
+["JR Cosmétiques","Signature JR","Site séparé Signature JR","https://cosmetics-972.github.io/Signature-JR/","0696 70 54 82"],
+["JR Cosmétiques","Body Gain Luxury","Formes et prise de poids, noir et or","https://cosmetics-972.github.io/Body-Gain-Luxury-Shop/","0696 70 54 82"],
+["Cheveux & Maison","JR Cheveux Afro","Cheveux afro et bouclés","https://cosmetics-972.github.io/JR-Cheveux-Afro/","0696 02 96 42"],
+["Cheveux & Maison","JR Astuces Maison","Astuces maison et recettes","https://cosmetics-972.github.io/JR-Astuces-Maison/","0696 02 96 42"],
+["FJ Spirituel","FJ SACRÉ","Boutique spirituelle","https://fj-spirituel-972.github.io/FJ-Sacre/","0696 70 54 82"],
+["FJ Spirituel","FJ Lumière Divine","Consultations en ligne, bleu et doré","https://fj-spirituel-972.github.io/FJ-Lumiere-Divine/","0696 70 54 82"],
+["FJ Spirituel","FJ Divine Grâce","Consultations en ligne, bleu et doré","https://fj-spirituel-972.github.io/FJ-Divine-Grace/","0696 70 54 82"],
+["FJ Spirituel","Mes 5 Projets Divine Grâce","Livres, audios et projets","https://cosmetics-972.github.io/liens/projets-lumiere/","0696 70 54 82"],
+["Accessoires","JR Shop 972 Luxe","Sacs et accessoires, commande en message privé","https://luxoria-group.github.io/JR-Shop-972-Luxe/","Message privé"],
+["Accessoires","Bonplan Prestige 972","Sacs et accessoires prestige","https://luxoria-group.github.io/Bonplan-Prestige-972/","+33 6 51 70 94 44"],
+["Accessoires","Bonplan Accès 972","Sacs et accessoires","https://luxoria-group.github.io/Bonplan-Acces-972/","+33 6 51 70 94 44"],
+["Accessoires","Shop972luxury","Boutique luxe accessoires","https://luxoria-group.github.io/Shop972luxury/","+33 6 51 70 94 44"],
+["Accessoires","Pastel Cup 972","Gourdes, sacs et gloss pastel","https://luxoria-group.github.io/Shop972luxury/pastel-cup-972/","Message privé"],
+["JS Mobile","JS Mobile Accessoires","Téléphones, tablettes et accessoires","https://luxoria-group.github.io/JS-Mobile-Accessoires/","+33 6 51 70 94 44"],
+["Gestion","Back Office — Publier mes produits","Ajouter photo, nom et prix","https://luxoria-group.github.io/Shop972luxury/back-office/",""]
+];
+const cats=["Tout",...new Set(SITES.map(s=>s[0]))];let cat="Tout";
+const F=document.getElementById('filters'),L=document.getElementById('list'),Q=document.getElementById('q');
+cats.forEach(c=>{let b=document.createElement('button');b.textContent=c;if(c===cat)b.className='on';b.onclick=()=>{cat=c;[...F.children].forEach(x=>x.classList.toggle('on',x.textContent===c));render()};F.append(b)});
+function render(){const q=Q.value.toLowerCase();L.innerHTML='';cats.slice(1).forEach(c=>{const items=SITES.filter(s=>s[0]===c&&(cat==='Tout'||cat===c)&&(s.join(' ').toLowerCase().includes(q)));if(!items.length)return;let h=document.createElement('h2');h.textContent=c;L.append(h);let g=document.createElement('div');g.className='grid';items.forEach(s=>{let a=document.createElement('a');a.className='card';a.href=s[3];a.target='_blank';a.rel='noopener';a.innerHTML='<b>'+s[1]+'</b><span>'+s[2]+'</span>'+(s[4]?'<em>💬 '+s[4]+'</em>':'');g.append(a)});L.append(g)});if(!L.children.length)L.innerHTML='<p>Aucune boutique trouvée.</p>'}
+Q.oninput=render;render();
+let deferred;const btn=document.getElementById('install');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;btn.style.display='block'});
+btn.onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;btn.style.display='none'};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js');
+</script>
+</body></html>
