@@ -100,6 +100,11 @@ button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:
 <button class="pink" onclick="saveProduct()">💾 Enregistrer le produit</button>
 </section>
 
+<section class="card" id="sacsCard"><h2>👜 Sacs sans marque — changer les photos (32)</h2>
+<p class="small">Tes sacs, montres et sandales de ce matin sont ici, ma belle 💗 Pour changer une photo toi-même : <b>1)</b> touche <b>📸 Changer la photo</b> sous le produit, <b>2)</b> choisis ta photo en haut, <b>3)</b> touche <b>Enregistrer le produit</b>, <b>4)</b> touche <b>🚀 Publier en ligne</b> sur le produit. Ta photo remplacera « Photo à venir » sur les 4 sites accessoires, sans doublon.</p>
+<input id="sacsSearch" placeholder="🔎 Rechercher un sac…" oninput="renderSacs()">
+<div id="sacsList"></div></section>
+
 <section><h2>📦 Mes produits ajoutés (<span id="count">0</span>)</h2>
 <input id="search" placeholder="🔎 Rechercher un produit…" oninput="render()">
 <div id="list"></div>
@@ -152,12 +157,24 @@ function saveProduct(){const name=$("name").value.trim(),price=$("price").value.
  document.querySelectorAll(".sitebox").forEach(c=>c.checked=false);$("preview").style.display="none";$("photo").value="";
  render();alert("Produit enregistré ✅ "+name);window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}
 function payLinks(x){const map={"JR Signature":"QXPGKQU5","JR Cosmétiques Boutique":"QXPGKQU5","jrrcosmetics":"QXPGKQU5","jrcosmetics972":"QXPGKQU5","JR Mon Bien-Être":"QXPGKQU5","JR Beauty Glams":"QXPGKQU5","JR Beauty Bien-Être":"QXPGKQU5","JR Cheveux Afro":"QXPGKQU5","JR Astuces Maison":"QXPGKQU5","Body Gain Luxury":"QTV6Y08T","FJ Sacré":"QTV6Y08T","JR Shop 972 luxe":"QOJK1M5L","Bon plan accès 972":"QOJK1M5L","Bon plan prestige 972":"QOJK1M5L"};const codes=[...new Set(x.sites.map(s=>map[s]).filter(Boolean))];return `<div class="paylinks">${codes.map(c=>`<a class="sumup" target="_blank" rel="noopener" href="https://pay.sumup.com/r/s/${c}">💳 SumUp</a>`).join("")}<a target="_blank" rel="noopener" href="https://splitipay.com/app/pay/?ref=d2841bf5ba24">Splitipay 2×200 €</a><a target="_blank" rel="noopener" href="https://splitipay.com/app/pay/?ref=80f24fbe7a13">Splitipay 3×300 €</a><a target="_blank" rel="noopener" href="https://splitipay.com/app/pay/?ref=a4a054a82ba4">Splitipay 4×400 €</a></div>`}
+
+// SACS-SANS-MARQUE-BO : les 32 sacs/montres/sandales du 24 dec, photos a changer par elle seule
+const SACS_PLACEHOLDER="data:image/svg+xml;charset=utf-8,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><rect width='600' height='600' fill='#fff5f7'/><text x='300' y='280' font-size='90' text-anchor='middle'>👜</text><text x='300' y='360' font-size='34' font-family='Arial' fill='#8a6d5a' text-anchor='middle'>Photo à venir</text></svg>");
+const SACS_SITES=["JR Shop 972 luxe","Bon plan accès 972","Bon plan prestige 972","Shop972luxury"];
+const SACS=[["Mini sac", "75", "", "Sacs & Cabas"], ["Sac en dôme", "100", "", "Sacs & Cabas"], ["Sac baguette", "100", "", "Sacs & Cabas"], ["Pochette seule", "30", "", "Sacs & Cabas"], ["Sac bandoulière", "55", "", "Sacs & Cabas"], ["Sac + pochette", "85", "", "Sacs & Cabas"], ["Sac cabas taille L", "80", "", "Sacs & Cabas"], ["Sac réversible + pochette", "95", "", "Sacs & Cabas"], ["Box ceinture + porte-cartes", "100", "", "Accessoires"], ["Box sacoche + ceinture", "115", "", "Accessoires"], ["Montre simple sans marque", "60", "", "Montres"], ["Montre modèle luxe sans marque", "85", "", "Montres"], ["Sandale luxe sans marque", "60", "", "Accessoires"], ["Porte-monnaie luxe sans marque", "50", "", "Accessoires"], ["Cabas luxe sans marque", "100", "", "Sacs & Cabas"], ["Sac luxe sans marque", "130", "", "Sacs & Cabas"], ["Sac luxe rouge sans marque", "130", "", "Sacs & Cabas"], ["Sac luxe long sans marque", "130", "", "Sacs & Cabas"], ["Montre bleue sans marque", "60", "", "Montres"], ["Cabas couleurs sans marque", "60", "", "Sacs & Cabas"], ["Sac luxe monogramme sans marque", "130", "", "Sacs & Cabas"], ["Mini sac promo sans marque", "45,90", "60", "Sacs & Cabas"], ["Sac bowling luxe sans marque", "130", "", "Sacs & Cabas"], ["Sac bandoulière camel sans marque", "175", "", "Sacs & Cabas"], ["Sacs collection luxe sans marque", "130", "", "Sacs & Cabas"], ["Set sac + porte-monnaie sans marque", "110", "", "Sacs & Cabas"], ["Sac à main sans marque", "130", "", "Sacs & Cabas"], ["Sac baguette bandoulière sans marque", "95", "", "Sacs & Cabas"], ["Cabas tote sans marque", "100", "", "Sacs & Cabas"], ["Mini sac luxe chaîne sans marque", "100", "", "Sacs & Cabas"], ["Ensemble 3 pièces luxe sans marque", "210", "", "Accessoires"], ["Ceinture luxe sans marque", "65", "", "Accessoires"]];
+function seedSacs(){if(localStorage.getItem("bo_sacs_seeded_v1"))return;let p=products();const ids=new Set(p.map(x=>x.id));
+ SACS.forEach((s,i)=>{const id=2026122401+i;if(!ids.has(id))p.push({id,name:s[0],price:s[1],oldprice:s[2],cat:s[3],desc:"Modèle sans logo. Précommande 2 à 3 semaines, paiement à la commande. Livraison Martinique 14,90 € en plus.",sites:SACS_SITES.slice(),photo:SACS_PLACEHOLDER,date:new Date().toISOString()})});
+ try{store(p);localStorage.setItem("bo_sacs_seeded_v1","1")}catch(e){}}
+function renderSacs(){const el=$("sacsList");if(!el)return;const q=($("sacsSearch").value||"").toLowerCase();
+ const mine=products().filter(x=>x.id>=2026122401&&x.id<=2026122432&&x.name.toLowerCase().includes(q));
+ el.innerHTML=mine.map(x=>`<div class="prod"><img src="${x.photo}"><div style="flex:1"><b>${x.name.replace(/</g,"&lt;")}</b><div class="price">${x.price} € ${x.oldprice?`<s style="color:#aaa;font-size:14px">${x.oldprice} €</s>`:""}</div><div class="small">${x.photo===SACS_PLACEHOLDER?"📷 Photo à venir — à remplacer par la tienne":"✅ Ta photo est en place"}<br>${x.sites.join(" • ")}</div><div class="actions"><button class="pink" style="width:auto" onclick="editP(${x.id})">📸 Changer la photo</button><button class="gold" style="width:auto" onclick="publishP(${x.id})">🚀 Publier en ligne</button></div></div></div>`).join("")||'<p class="small">Aucun sac avec cette recherche.</p>'}
+
 function render(){const q=($("search").value||"").toLowerCase();const p=products();$("count").textContent=p.length;
  $("list").innerHTML=p.filter(x=>x.name.toLowerCase().includes(q)).map(x=>`<div class="prod"><img src="${x.photo}">
  <div style="flex:1"><b>${x.name.replace(/</g,"&lt;")}</b><div class="price">${x.price} € ${x.oldprice?`<s style="color:#aaa;font-size:14px">${x.oldprice} €</s>`:""}</div>
  <div class="small">${x.cat}<br>${x.sites.join(" • ")}</div>
  ${payLinks(x)}<div class="actions"><button class="pink" style="width:auto" onclick="publishP(${x.id})">🚀 Publier en ligne</button><button class="ghost" onclick="editP(${x.id})">✏️ Modifier</button>
- <button class="ghost" onclick="delP(${x.id})">🗑️ Supprimer</button></div></div></div>`).join("")||'<p class="small">Aucun produit pour le moment. Ajoute ta première photo ci-dessus 📸</p>'}
+ <button class="ghost" onclick="delP(${x.id})">🗑️ Supprimer</button></div></div></div>`).join("")||'<p class="small">Aucun produit pour le moment. Ajoute ta première photo ci-dessus 📸</p>';renderSacs()}
 function delP(id){if(!confirm("Supprimer ce produit ?"))return;store(products().filter(x=>x.id!==id));render()}
 function editP(id){const x=products().find(p=>p.id===id);if(!x)return;editId=id;photoData=x.photo;
  $("preview").src=x.photo;$("preview").style.display="block";$("name").value=x.name;$("price").value=x.price;
@@ -188,7 +205,7 @@ async function testSb(){if(!sbReady()){$("sbstatus").textContent="Enregistre d'a
  try{const r=await sbFetch("produits_jr?select=id&limit=1",{method:"GET"});
   $("sbstatus").textContent=r.ok?"Connexion OK ✅ Tu peux publier tes produits en ligne.":await sbErr(r)}
  catch(e){$("sbstatus").textContent="Connexion impossible : vérifie l'adresse du projet et ton internet."}}
-async function publishP(id){const x=products().find(p=>p.id===id);if(!x)return;
+async function publishP(id){const x=products().find(p=>p.id===id);if(!x)return;if(x.photo===SACS_PLACEHOLDER){alert("Choisis d'abord ta photo 📸\nTouche « Changer la photo », choisis ton image, Enregistrer, puis Publier en ligne.");return}
  if(!sbReady()){alert("Branchement Supabase pas encore fait : remplis la section 🔌 en haut, puis réessaie.");window.scrollTo({top:0,behavior:"smooth"});return}
  if(!confirm("Publier « "+x.name+" » en ligne sur : "+x.sites.join(", ")+" ?"))return;
  try{const r=await sbFetch("produits_jr",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},
@@ -334,5 +351,5 @@ function exportOrdersCsv(){const rows=filteredOrders();if(!rows.length)return al
 showOrdersPanel();if(ordersToken())loadOrders();ordersCheckRecovery();
 (function(){const c=sbCfg();if(c.url)$("sburl").value=c.url;if(c.key)$("sbkey").value=c.key;
  if(sbReady())$("sbstatus").textContent="Branchement déjà enregistré ✅"})()
-render();
+seedSacs();render();
 </script></body></html>
