@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Love Coach — Relations toxiques, appel diagnostic offert</title>
+<meta name="description" content="Love Coach et accompagnement : conseils relations toxiques, confiance, limites. Appel diagnostic offert.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Montserrat,Arial,sans-serif;background:#1a0b14;color:#fff6ec}
+.hero{padding:56px 20px 40px;text-align:center;background:radial-gradient(circle at 50% 0,#6d1f3f,#1a0b14 70%)}
+h1,h2{font-family:"Playfair Display",serif}h1{font-size:clamp(38px,9vw,72px);margin:10px 0;color:#f3d27a}
+.sub{font-size:clamp(17px,4vw,23px);line-height:1.5;max-width:760px;margin:auto}
+.badge{display:inline-block;background:#f3d27a;color:#2a1020;font-weight:800;padding:10px 18px;border-radius:99px}
+.wrap{max-width:920px;margin:auto;padding:24px 18px 60px}
+.card{background:#2a1220;border:1px solid #8a5a2b;border-radius:22px;padding:26px;margin:22px 0;box-shadow:0 12px 40px #0008}
+h2{color:#f3d27a;font-size:32px;margin-top:0}p,li{line-height:1.65;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.mini{background:#3a1830;border-radius:18px;padding:20px}.mini b{color:#f3d27a;font-size:19px}
+input,select,textarea{width:100%;padding:15px;margin:8px 0 16px;border-radius:12px;border:1px solid #8a5a2b;font-size:16px}
+button{width:100%;padding:17px;border:0;border-radius:99px;background:linear-gradient(90deg,#c9973f,#f3d27a);font-weight:800;font-size:17px;cursor:pointer}
+.share{background:transparent;color:#f3d27a;border:1px solid #f3d27a;margin-top:18px;width:auto;padding:12px 24px}
+.small{font-size:14px;opacity:.88}.price{font-size:30px;color:#f3d27a;font-weight:800}
+</style></head><body>
+<header class="hero"><span class="badge">APPEL DIAGNOSTIC OFFERT</span>
+<h1>Love Coach</h1><p class="sub"><b>Tu aimes, mais tu te perds dans la relation ?</b><br>
+Conseils et accompagnement — relations toxiques, confiance en soi, limites, amour de soi.<br>
+Retrouve ta clarté, en douceur, un pas à la fois.</p>
+<button class="share" onclick="shareSite()">🔗 Partager ce site</button></header>
+<main class="wrap">
+<section class="card"><h2>Tu te reconnais ?</h2><div class="grid">
+<div class="mini"><b>Tu doutes de tout</b><p>Tu te demandes si c’est toi le problème, même quand on te blesse.</p></div>
+<div class="mini"><b>Tu t’oublies</b><p>Tu donnes tout, tu pardonnes tout, et tu t’éteins petit à petit.</p></div>
+<div class="mini"><b>Tu as peur de partir</b><p>Tu restes par peur d’être seule, pas par amour serein.</p></div>
+<div class="mini"><b>Tu veux briller</b><p>Tu veux retrouver ta valeur, ta paix et ta confiance.</p></div></div></section>
+<section class="card" id="diagnostic"><h2>Appel diagnostic offert</h2>
+<p class="price">Offert — sans engagement</p>
+<p>Un premier échange pour poser des mots sur ta situation, voir clair sur ce qui se joue dans ta relation, et repartir avec une première étape simple. Aucune promesse de résultat : un accompagnement humain, à ton rythme.</p>
+<ul><li>Comprendre les signes d’une relation toxique</li><li>Poser tes limites sans culpabiliser</li><li>Retrouver confiance et amour de soi</li><li>Décider de la suite, librement</li></ul>
+<button onclick="shareProduct('Appel diagnostic offert','diagnostic')">🔗 Partager ce produit</button></section>
+<section class="card"><h2>Réserve ton appel</h2>
+<p><b>Coordonnées d’abord</b>, puis WhatsApp. Remplis ce formulaire, il ouvrira WhatsApp avec ton message prêt.</p>
+<label>Prénom *<input id="nom" autocomplete="given-name" placeholder="Ton prénom"></label>
+<label>WhatsApp ou e-mail *<input id="contact" placeholder="Ton numéro ou ton e-mail"></label>
+<label>Ta situation<select id="sujet"><option>Relation toxique</option><option>Confiance en soi</option><option>Limites et respect</option><option>Rupture / séparation</option><option>Autre</option></select></label>
+<label>Ton message<textarea id="msg" rows="4" placeholder="Dis-moi en quelques mots ce que tu traverses…"></textarea></label>
+<button onclick="sendWA()">Envoyer et ouvrir WhatsApp — mot DIAGNOSTIC</button>
+<p class="small">WhatsApp : 0696 70 54 82 • Mot : DIAGNOSTIC</p></section>
+<section class="card"><h2>Important, en toute transparence</h2>
+<p>Love Coach est un <b>accompagnement de coaching et d’écoute</b>. Il ne remplace pas un suivi médical, psychologique ou psychiatrique, et ne traite pas les urgences. Si tu es en danger, en détresse grave ou victime de violences, contacte immédiatement les secours (15 / 17 / 112) ou le 3919 (violences faites aux femmes, gratuit et anonyme).</p>
+<p>Aucune promesse de guérison, de retour de l’autre ou de résultat garanti. Ton chemin t’appartient, je t’accompagne en douceur.</p></section>
+</main>
+<script>
+function shareSite(){const d={title:document.title,text:"Love Coach — appel diagnostic offert",url:location.href};if(navigator.share)navigator.share(d);else{navigator.clipboard.writeText(location.href);alert("Lien copié ✅")}}
+function shareProduct(n,id){const url=location.href.split("#")[0]+"#"+id;const d={title:n,text:n+" — Love Coach",url};if(navigator.share)navigator.share(d);else{navigator.clipboard.writeText(url);alert("Lien copié ✅")}}
+function sendWA(){const nom=document.getElementById('nom').value.trim(),c=document.getElementById('contact').value.trim();
+if(!nom||!c){alert("Remplis d'abord ton prénom et ton contact");return}
+const s=document.getElementById('sujet').value,m=document.getElementById('msg').value.trim();
+const t=`DIAGNOSTIC — Bonjour, je suis ${nom}. Mon contact : ${c}. Sujet : ${s}. ${m} Je souhaite réserver mon appel diagnostic offert.`;
+location.href="https://wa.me/596696705482?text="+encodeURIComponent(t)}
+</script></body></html>
