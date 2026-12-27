@@ -183,4 +183,73 @@ function init(){siteShare();addButtons(document);
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
 })();
 </script>
+<!-- MUSE-RECHERCHE-PRODUITS-V1 -->
+<style>
+#muse-recherche-bar{position:sticky;top:0;z-index:99990;background:#fff8f0;border-bottom:2px solid #d4af37;padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.12);font-family:inherit}
+#muse-recherche-bar .mr-inner{max-width:760px;margin:0 auto}
+#muse-recherche-bar label{display:block;font-weight:700;font-size:15px;margin:0 0 6px;color:#5b3a1e}
+#muse-recherche-bar .mr-row{display:flex;gap:8px}
+#muse-recherche-input{flex:1;min-width:0;font-size:17px;padding:12px 14px;border:2px solid #d4af37;border-radius:999px;background:#fff;color:#222;outline:none}
+#muse-recherche-input:focus{border-color:#b8860b;box-shadow:0 0 0 3px rgba(212,175,55,.35)}
+#muse-recherche-clear{flex:0 0 auto;font-size:15px;font-weight:700;padding:12px 16px;border:2px solid #d4af37;border-radius:999px;background:#d4af37;color:#fff;cursor:pointer}
+#muse-recherche-info{font-size:14px;margin:6px 2px 0;color:#5b3a1e;min-height:18px}
+</style>
+<script>
+(function(){
+if(document.getElementById('muse-recherche-bar'))return;
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae');}
+function init(){
+  if(document.getElementById('muse-recherche-bar'))return;
+  var bar=document.createElement('div');bar.id='muse-recherche-bar';
+  bar.innerHTML='<div class="mr-inner"><label for="muse-recherche-input">🔎 Rechercher un produit</label><div class="mr-row"><input id="muse-recherche-input" type="search" placeholder="Écris le nom du produit… (ex : crème, sirop, sac)" aria-label="Rechercher un produit" autocomplete="off"><button id="muse-recherche-clear" type="button" aria-label="Effacer la recherche">Effacer</button></div><p id="muse-recherche-info" aria-live="polite"></p></div>';
+  document.body.insertBefore(bar,document.body.firstChild);
+  var input=document.getElementById('muse-recherche-input');
+  var info=document.getElementById('muse-recherche-info');
+  var clear=document.getElementById('muse-recherche-clear');
+  document.querySelectorAll('input[type="search"]').forEach(function(el){if(el!==input){el.style.display='none';}});
+  var SEL='.jr-card,.fj-card,.product-card,.product-item,.shop-item,.produit,.product,.card,article,[data-product]';
+  function cards(){
+    var all=Array.prototype.slice.call(document.querySelectorAll(SEL));
+    all=all.filter(function(el){
+      if(bar.contains(el))return false;
+      if(el.closest('header,footer,nav'))return false;
+      var t=(el.textContent||'').trim();
+      if(t.length<5||t.length>4000)return false;
+      return t.indexOf('€')>-1||el.querySelector('img')||el.querySelector('a[href*="wa.me"]');
+    });
+    return all.filter(function(el){
+      return !all.some(function(other){return other!==el&&el.contains(other);});
+    });
+  }
+  function apply(){
+    var q=norm(input.value).trim();
+    var tokens=q?q.split(/\s+/):[];
+    var list=cards();var shown=0;
+    list.forEach(function(el){
+      if(!el.dataset.mrDisplay)el.dataset.mrDisplay=el.style.display||'';
+      var hay=norm(el.textContent+' '+(el.getAttribute('data-name')||'')+' '+(el.getAttribute('data-product')||''));
+      var ok=tokens.every(function(tok){return hay.indexOf(tok)>-1;});
+      el.style.display=ok?el.dataset.mrDisplay:'none';
+      if(ok)shown++;
+    });
+    if(!q){info.textContent=list.length?list.length+' produit(s) sur cette page — écris un mot pour filtrer.':'';}
+    else if(shown===0){info.textContent='Aucun produit trouvé pour « '+input.value.trim()+' ». Essaie un autre mot ou touche Effacer.';}
+    else{info.textContent=shown+' résultat(s) pour « '+input.value.trim()+' ».';}
+  }
+  input.addEventListener('input',apply);
+  input.addEventListener('search',apply);
+  clear.addEventListener('click',function(){input.value='';apply();input.focus();});
+  var timer=null;
+  var obs=new MutationObserver(function(muts){
+    var relevant=muts.some(function(m){return !bar.contains(m.target);});
+    if(!relevant)return;
+    clearTimeout(timer);timer=setTimeout(apply,250);
+  });
+  obs.observe(document.body,{childList:true,subtree:true});
+  apply();setTimeout(apply,800);setTimeout(apply,2500);
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
+})();
+</script>
+<!-- /MUSE-RECHERCHE-PRODUITS-V1 -->
 </body></html>
