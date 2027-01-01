@@ -1,0 +1,52 @@
+[
+  {
+    "photo": "01_Montres_GShock.jpg",
+    "nom": "Montres sport — collection couleurs",
+    "prix_eur": 65,
+    "reference_prix": "Montre, prix déjà créé",
+    "frais_martinique_eur": 14.9,
+    "sha256": "8a1d8a184b601013a7028a40eb4c38652769537464b4db7acf2c207a2162936b",
+    "largeur": 3072,
+    "hauteur": 3072
+  },
+  {
+    "photo": "02_Sac_Coach_Rose.jpg",
+    "nom": "Sac bowling luxe rose",
+    "prix_eur": 130,
+    "reference_prix": "Sac bowling luxe, prix déjà créé",
+    "frais_martinique_eur": 14.9,
+    "sha256": "6a3aa8f89857a7c8e9d1588c28c86aec0f1190440fa841bd5afc3c5c5e413940",
+    "largeur": 3072,
+    "hauteur": 3072
+  },
+  {
+    "photo": "03_Sac_Coach_Camel.jpg",
+    "nom": "Sac bowling luxe camel",
+    "prix_eur": 130,
+    "reference_prix": "Sac bowling luxe, prix déjà créé",
+    "frais_martinique_eur": 14.9,
+    "sha256": "98dcce787e5e8a0b10eb08b2ca760066a2ee172303985412cff74a4e5b679a3c",
+    "largeur": 2864,
+    "hauteur": 3072
+  },
+  {
+    "photo": "04_Sac_Coach_Noir.jpg",
+    "nom": "Sac bowling luxe noir",
+    "prix_eur": 130,
+    "reference_prix": "Sac bowling luxe, prix déjà créé",
+    "frais_martinique_eur": 14.9,
+    "sha256": "5ac9e928e56018970c4575bac1ae567fe98a9d2f34ff50254c449a033b4142c5",
+    "largeur": 2870,
+    "hauteur": 3072
+  },
+  {
+    "photo": "05_Collection_Lacoste.jpg",
+    "nom": "Cabas grand format — collection couleurs",
+    "prix_eur": 100,
+    "reference_prix": "Cabas tote / luxe, prix déjà créé",
+    "frais_martinique_eur": 14.9,
+    "sha256": "d9e36327c3bd6ab9e4dc99d0ffca952fdfab09f1500e1ec5964caeccd69a146d",
+    "largeur": 2304,
+    "hauteur": 3072
+  }
+]
