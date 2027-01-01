@@ -1,0 +1,106 @@
+[
+  {
+    "photo": "01_louis_vuitton_tote_mini-sac.webp",
+    "nom": "Ensemble cabas + mini sac",
+    "prix_eur": 85,
+    "reference_prix": "Sac + pochette",
+    "frais_martinique_eur": 14.9,
+    "sha256": "a4779b19565ee129a265c6dee178aa15a12ca7f4a5caefa7e382a4ea5ca9be5b"
+  },
+  {
+    "photo": "02_coach_portefeuilles.webp",
+    "nom": "Porte-monnaie luxe",
+    "prix_eur": 50,
+    "reference_prix": "Porte-monnaie luxe",
+    "frais_martinique_eur": 14.9,
+    "sha256": "c6b46e7e182ba869c736f40130ea5452b59e3fa30c5ca8f8fd230de648379c4e"
+  },
+  {
+    "photo": "03_michael_kors_sacs_bandouliere.webp",
+    "nom": "Sac bandoulière",
+    "prix_eur": 55,
+    "reference_prix": "Sac bandoulière",
+    "frais_martinique_eur": 14.9,
+    "sha256": "08110fda7c660b828cca68884327814498f44eb5d73a0e00df4b9af4be6eb986"
+  },
+  {
+    "photo": "04_coach_portefeuilles_poignet.webp",
+    "nom": "Pochette de poignet",
+    "prix_eur": 30,
+    "reference_prix": "Pochette seule",
+    "frais_martinique_eur": 14.9,
+    "sha256": "a8e6a8b279b8c8758da5770da269719538d73b25c2f4f5759ad5239bc9755257"
+  },
+  {
+    "photo": "05_michael_kors_tote_bags.webp",
+    "nom": "Cabas tote",
+    "prix_eur": 100,
+    "reference_prix": "Cabas tote",
+    "frais_martinique_eur": 14.9,
+    "sha256": "a092ca10fef5490e3d97bb614266a5cd943cd0b86225424f52d1dbc8a672f74f"
+  },
+  {
+    "photo": "06_coach_set_beige.webp",
+    "nom": "Ensemble 3 pièces beige",
+    "prix_eur": 210,
+    "reference_prix": "Ensemble 3 pièces luxe",
+    "frais_martinique_eur": 14.9,
+    "sha256": "c9d1af5dc01dbf186fc4dce3a54a00c1715da0894fe443268394756063d31bec"
+  },
+  {
+    "photo": "07_coach_set_noir.webp",
+    "nom": "Ensemble 3 pièces noir",
+    "prix_eur": 210,
+    "reference_prix": "Ensemble 3 pièces luxe",
+    "frais_martinique_eur": 14.9,
+    "sha256": "c9cd805a1bdff92f4abbaba6efa772b21632510235830de6da79d02c571a014f"
+  },
+  {
+    "photo": "08_coach_set_blanc.webp",
+    "nom": "Ensemble 3 pièces blanc",
+    "prix_eur": 210,
+    "reference_prix": "Ensemble 3 pièces luxe",
+    "frais_martinique_eur": 14.9,
+    "sha256": "31a0d6d4308b5a3bd8666e2f686f34ca015df4e458b67ddc8c0022aec0f5b63c"
+  },
+  {
+    "photo": "09_coach_tote_noir.webp",
+    "nom": "Cabas luxe noir",
+    "prix_eur": 100,
+    "reference_prix": "Cabas luxe",
+    "frais_martinique_eur": 14.9,
+    "sha256": "953a14fedbe6a1cbe3fea001fb7b57e8b3e2576e3aebe93fe692d7cb13b80b1a"
+  },
+  {
+    "photo": "10_coach_mini-sac_rouge.webp",
+    "nom": "Mini sac luxe rouge",
+    "prix_eur": 100,
+    "reference_prix": "Mini sac luxe chaîne",
+    "frais_martinique_eur": 14.9,
+    "sha256": "65e3582e39920b429d99f182b94381799af6755ca4df6dc97a043394079abf3b"
+  },
+  {
+    "photo": "11_sac_mini_style_monogramme.webp",
+    "nom": "Sac luxe monogramme",
+    "prix_eur": 130,
+    "reference_prix": "Sac luxe monogramme générique",
+    "frais_martinique_eur": 14.9,
+    "sha256": "7e4f28b015ceddf90b0fbc325b860ca6140ac2b42e79c730c5399d788cda52fd"
+  },
+  {
+    "photo": "12_sac_multicolore_photo_portee.webp",
+    "nom": "Sac bowling multicolore",
+    "prix_eur": 130,
+    "reference_prix": "Sac bowling luxe",
+    "frais_martinique_eur": 14.9,
+    "sha256": "a07afe4ffee459251704f84685341d213ef50a9621c76abc722e29aec3470bcd"
+  },
+  {
+    "photo": "13_mini-sac_multicolore_fond_blanc.webp",
+    "nom": "Mini sac multicolore",
+    "prix_eur": 75,
+    "reference_prix": "Mini sac",
+    "frais_martinique_eur": 14.9,
+    "sha256": "af3f0cd571edb330314c7576ee62b5aeecedbca7f8a2c8fd532d57cf71582e8d"
+  }
+]
