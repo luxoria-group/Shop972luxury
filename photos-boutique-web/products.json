@@ -1,0 +1,114 @@
+[
+  {
+    "photo": "01_lacoste_noir_lilas.jpg",
+    "nom": "Ensemble cabas + pochette noir et lilas",
+    "prix_eur": 85,
+    "reference_prix": "Sac + pochette",
+    "frais_martinique_eur": 14.9,
+    "sha256": "d537e67022325efeda081265500fc97bae6878ddb6742882dad121eb8e3e2a76"
+  },
+  {
+    "photo": "02_lacoste_noir_vert.jpg",
+    "nom": "Ensemble cabas + pochette noir et vert",
+    "prix_eur": 85,
+    "reference_prix": "Sac + pochette",
+    "frais_martinique_eur": 14.9,
+    "sha256": "babc2cf0e7c589f66cae1f92cb1b9deee892b953c74adca75f443987219b01e6"
+  },
+  {
+    "photo": "03_lacoste_bleu_rouge.jpg",
+    "nom": "Ensemble cabas + pochette bleu et rouge",
+    "prix_eur": 85,
+    "reference_prix": "Sac + pochette",
+    "frais_martinique_eur": 14.9,
+    "sha256": "a49022a83b12731da3e46211113dba18cc926878895615c46f01765ba9384f80"
+  },
+  {
+    "photo": "04_lacoste_noir_camel.jpg",
+    "nom": "Ensemble cabas + pochette noir et camel",
+    "prix_eur": 85,
+    "reference_prix": "Sac + pochette",
+    "frais_martinique_eur": 14.9,
+    "sha256": "6e5afc5209cdff73d415eb1f5bf28883ba297533db089fe99907938ad3234276"
+  },
+  {
+    "photo": "05_lacoste_blanc_marine.jpg",
+    "nom": "Ensemble cabas + pochette blanc et marine",
+    "prix_eur": 85,
+    "reference_prix": "Sac + pochette",
+    "frais_martinique_eur": 14.9,
+    "sha256": "e37700dce1f6ad871e9aaf8dbd030e9917d959ad5eaa9d179a906d4fa37d4b44"
+  },
+  {
+    "photo": "06_coach_sac_sigle_noir.jpg",
+    "nom": "Sac luxe monogramme noir",
+    "prix_eur": 130,
+    "reference_prix": "Sac luxe monogramme générique",
+    "frais_martinique_eur": 14.9,
+    "sha256": "22177bed43c0e3a7aaf64c14dbe23738ffcef5c366aa0bb332969df465f4f403"
+  },
+  {
+    "photo": "07_lacoste_marine_blanc.jpg",
+    "nom": "Ensemble cabas + pochette marine et blanc",
+    "prix_eur": 85,
+    "reference_prix": "Sac + pochette",
+    "frais_martinique_eur": 14.9,
+    "sha256": "f11439d4dd8a41069904f97db061f2f5d3b0f0575388fc72e99aea74c30df915"
+  },
+  {
+    "photo": "08_lacoste_noir_fuchsia.jpg",
+    "nom": "Ensemble cabas + pochette noir et fuchsia",
+    "prix_eur": 85,
+    "reference_prix": "Sac + pochette",
+    "frais_martinique_eur": 14.9,
+    "sha256": "1b2f3ad7df24446a7cf9d2872b78fbbe145d3485239ed3903e7e982afa22b631"
+  },
+  {
+    "photo": "09_coach_sac_sigle_beige.jpg",
+    "nom": "Sac luxe monogramme beige",
+    "prix_eur": 130,
+    "reference_prix": "Sac luxe monogramme générique",
+    "frais_martinique_eur": 14.9,
+    "sha256": "6335fa8355c602ab7a205d74fcf43fddbdefebe79f162a5be755a13bcddf4ff3"
+  },
+  {
+    "photo": "10_coach_sacs_epaule_collection.jpg",
+    "nom": "Sacs bandoulière collection",
+    "prix_eur": 55,
+    "reference_prix": "Sac bandoulière, prix par pièce",
+    "frais_martinique_eur": 14.9,
+    "sha256": "0a1a1ad302f937a21c29c415d929f02a2f7cfd651037cb75aa683fbcf0b8cb58"
+  },
+  {
+    "photo": "11_coach_pochettes_coffrets.jpg",
+    "nom": "Pochettes coffrets collection",
+    "prix_eur": 30,
+    "reference_prix": "Pochette seule, prix par pièce",
+    "frais_martinique_eur": 14.9,
+    "sha256": "a6d4d3aa8e53828291a71ce14eca916c5f0fe2efe6781c0e8cf680c4a0d299a6"
+  },
+  {
+    "photo": "12_coach_sacs_epaule_rose.jpg",
+    "nom": "Sacs bandoulière collection pastel",
+    "prix_eur": 55,
+    "reference_prix": "Sac bandoulière, prix par pièce",
+    "frais_martinique_eur": 14.9,
+    "sha256": "149fe64ea3727e4a4e2d63352f0aac325ee97748577d51922edfdc00e729c5a5"
+  },
+  {
+    "photo": "13_coach_sacs_boites_collection.jpg",
+    "nom": "Mini sacs luxe chaîne collection",
+    "prix_eur": 100,
+    "reference_prix": "Mini sac luxe chaîne, prix par pièce",
+    "frais_martinique_eur": 14.9,
+    "sha256": "3a9eaf3ea838ccbe5b5f3cdf8efcf7e0bd4c17419f3d05c6a4470a8bb93cd1b9"
+  },
+  {
+    "photo": "14_coach_sacs_collection.jpg",
+    "nom": "Sacs bandoulière coffrets collection",
+    "prix_eur": 55,
+    "reference_prix": "Sac bandoulière, prix par pièce",
+    "frais_martinique_eur": 14.9,
+    "sha256": "b0109120ffb44092ecd648916a55b0992af0b0f5f99d21e92cde197f0308e7ca"
+  }
+]
